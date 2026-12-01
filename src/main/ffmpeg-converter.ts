@@ -5,23 +5,24 @@ import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 
-import { path as ffmpegPath } from '@seankit/ffmpeg'
-import { path as ffprobePath } from '@seankit/ffprobe'
 import type { IpcMainInvokeEvent } from 'electron'
 import { app, BrowserWindow } from 'electron'
 
+import type { FfmpegTool } from './ffmpeg-paths.mts'
+import { ffmpegBinaryName, ffmpegCachePath } from './ffmpeg-paths.mts'
 import type { IConvertSettings, IpcChannel, IVideoItem } from './types'
 
 const execFileAsync = promisify(execFile)
 
-function unpackedPath(binaryPath: string | null, tool: string) {
-  if (!binaryPath) {
-    throw new Error(`Missing bundled ${tool} for ${process.platform}-${process.arch}`)
+function binaryPath(tool: FfmpegTool) {
+  const directory = app.isPackaged
+    ? path.join(process.resourcesPath, 'app.asar.unpacked', 'ffmpeg')
+    : ffmpegCachePath(app.getAppPath(), process.platform, process.arch)
+  const executable = path.join(directory, ffmpegBinaryName(tool, process.platform))
+  if (!existsSync(executable)) {
+    throw new Error(`Missing bundled executable: ${executable}`)
   }
-  return binaryPath.replace(
-    `${path.sep}app.asar${path.sep}`,
-    `${path.sep}app.asar.unpacked${path.sep}`
-  )
+  return executable
 }
 
 export default class FfmpegConverter {
@@ -146,8 +147,8 @@ export default class FfmpegConverter {
       }
       // Match the previous size API, which rounded each dimension to an even number.
       const dimensions = size.split('x').map((value) => Math.round(Number(value) / 2) * 2)
-      const ffmpeg = unpackedPath(ffmpegPath, 'FFmpeg')
-      const ffprobe = unpackedPath(ffprobePath, 'FFprobe')
+      const ffmpeg = binaryPath('ffmpeg')
+      const ffprobe = binaryPath('ffprobe')
       const duration = await this.probeDuration(ffprobe, signal)
       signal.throwIfAborted()
 

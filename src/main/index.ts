@@ -7,9 +7,9 @@
 import { join } from 'node:path'
 
 import { app, shell, BrowserWindow } from 'electron'
-import squirrelStartup from 'electron-squirrel-startup'
 
 import './ipc-handlers'
+import { handleSquirrelEvent } from './squirrel-events'
 
 const isDevelopment = !app.isPackaged
 
@@ -97,7 +97,7 @@ function createWindow(): void {
   }
 }
 
-if (!squirrelStartup) {
+if (!handleSquirrelEvent()) {
   void app.whenReady().then(() => {
     if (isDevelopment && process.platform === 'darwin') {
       app.dock?.setIcon(join(app.getAppPath(), 'resources/icon.png'))

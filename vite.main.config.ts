@@ -7,7 +7,6 @@ export default defineConfig(({ command }) => ({
   build: {
     sourcemap: command === 'serve',
     rolldownOptions: {
-      external: ['@seankit/ffmpeg', '@seankit/ffprobe', 'electron-squirrel-startup'],
       output: { entryFileNames: 'main.cjs' }
     }
   }

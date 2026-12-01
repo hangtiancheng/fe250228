@@ -1,6 +1,3 @@
-import { constants } from 'node:fs'
-import { access } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 import { FuseV1Options, FuseVersion } from '@electron/fuses'
@@ -15,9 +12,9 @@ import { VitePlugin } from '@electron-forge/plugin-vite'
 import type { PublisherGitHubConfig } from '@electron-forge/publisher-github'
 import type { ForgeConfig } from '@electron-forge/shared-types'
 import type { MakerAppImageConfig } from '@reforged/maker-appimage'
-import { manifest as ffmpegManifest, platformKey as ffmpegPlatformKey } from '@seankit/ffmpeg'
-import { manifest as ffprobeManifest, platformKey as ffprobePlatformKey } from '@seankit/ffprobe'
 import electronChecksums from 'electron/checksums.json' with { type: 'json' }
+
+import { bundleFfmpeg, prepareFfmpeg } from './scripts/ffmpeg.mts'
 
 const linuxIcon = 'resources/icon.png'
 
@@ -48,28 +45,11 @@ export default {
       !/^(?:\/(?:\.vite|node_modules|resources)(?:\/|$)|\/(?:package\.json|LICENSE)$|$)/.test(file)
   },
   hooks: {
+    async preStart() {
+      await prepareFfmpeg()
+    },
     async packageAfterPrune(_config, buildPath, _electronVersion, platform, arch) {
-      const requireFromApp = createRequire(join(buildPath, 'package.json'))
-      for (const [manifest, platformKey] of [
-        [ffmpegManifest, ffmpegPlatformKey],
-        [ffprobeManifest, ffprobePlatformKey]
-      ] as const) {
-        const key = platformKey(platform, arch)
-        if (!key) {
-          throw new Error(`Unsupported platform for ${manifest.tool}: ${platform}-${arch}`)
-        }
-        const entry = manifest.platforms[key]
-        try {
-          const wrapper = requireFromApp.resolve(`@seankit/${manifest.tool}/package.json`)
-          const binaryPath = createRequire(wrapper).resolve(`${entry.package}/${entry.binary}`)
-          await access(binaryPath, platform === 'win32' ? constants.F_OK : constants.X_OK)
-        } catch (cause) {
-          throw new Error(
-            `Missing executable ${entry.binary} for ${platform}-${arch}. Install dependencies on the target platform and architecture before packaging.`,
-            { cause }
-          )
-        }
-      }
+      await bundleFfmpeg(join(buildPath, 'ffmpeg'), platform, arch)
     }
   },
   makers: [

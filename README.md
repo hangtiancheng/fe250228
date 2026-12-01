@@ -29,7 +29,7 @@ Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 - **Live progress** — per-file percentage read from FFmpeg's progress stream straight into the UI, rendered as an in-card fill bar
 - **Full queue control** — stop a running conversion, clear the whole list, or reset everything back to pending
 - **Output directory selection** — native OS dialog; falls back to the Downloads folder when unset
-- **Zero setup** — FFmpeg and FFprobe binaries ship with the app via `@seankit/ffmpeg` / `@seankit/ffprobe`; no system installation required
+- **Zero setup** — the app ships with FFmpeg and FFprobe for offline conversion, with no system installation required
 - **Hardened renderer** — context isolation plus a strict Content-Security-Policy; only a minimal, typed API surface crosses the process boundary
 
 ## Getting Started
@@ -56,7 +56,7 @@ pnpm dev       # start Electron Forge and the Vite dev server
 | `pnpm lint`                                                    | Lint and auto-fix with ESLint                                                       |
 | `pnpm format`                                                  | Format the repo with Prettier                                                       |
 
-Run each platform build on its target OS and architecture so pnpm installs matching FFmpeg and FFprobe binaries. For Windows use x64. Linux makers require `mksquashfs`, `snapcraft`, `dpkg`, `fakeroot`, and `rpmbuild`. macOS needs the Xcode Command Line Tools for the DMG maker's dependencies.
+Run each platform build on its target OS and architecture. The first development launch or build downloads the pinned FFmpeg and FFprobe binaries directly from their build providers. The [FFmpeg download page](https://ffmpeg.org/download.html) lists BtbN for Linux and Gyan for Windows. The macOS builds come from [Martin Riedl’s build server](https://ffmpeg.martin-riedl.de/) for both Intel and Apple Silicon. The exact release URLs are in `scripts/ffmpeg-sources.json`. Later runs reuse the binaries from `.cache/ffmpeg`. The setup script requires `tar` (the built-in Windows `tar.exe` handles 7z). Windows uses x64 binaries, including under x64 emulation on ARM. Linux makers require `mksquashfs`, `snapcraft`, `dpkg`, `fakeroot`, and `rpmbuild`. macOS needs the Xcode Command Line Tools for the DMG maker's dependencies.
 
 macOS builds use ad hoc signing for local execution. Developer ID signing and notarization require separate configuration.
 
@@ -103,7 +103,7 @@ The app follows Electron's classic three-process model.
 4. The main process reads elapsed output time from FFmpeg's `-progress` stream and sends percentage updates to the renderer over `main-publish-chan`.
 5. On success, the renderer marks the file `done` and starts the next `pending` video. On failure or cancellation, the main process removes the partial output.
 
-> **Packaging note:** `forge.config.ts` verifies the platform binaries before packaging and unpacks the executables. `src/main/ffmpeg-converter.ts` resolves those executables in `app.asar.unpacked` when launching them.
+> **Packaging note:** `forge.config.ts` copies the downloaded binaries into the app and leaves the executables outside the ASAR archive. `src/main/ffmpeg-converter.ts` resolves those executables in `app.asar.unpacked` when launching them.
 
 ## Project Structure
 

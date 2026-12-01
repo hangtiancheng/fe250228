@@ -1,0 +1,61 @@
+{
+  "darwin-arm64": {
+    "archives": [
+      {
+        "url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffmpeg.zip",
+        "files": ["ffmpeg"]
+      },
+      {
+        "url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffprobe.zip",
+        "files": ["ffprobe"]
+      }
+    ]
+  },
+  "darwin-x64": {
+    "archives": [
+      {
+        "url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1789931006_9.0.2/ffmpeg.zip",
+        "files": ["ffmpeg"]
+      },
+      {
+        "url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1789931006_9.0.2/ffprobe.zip",
+        "files": ["ffprobe"]
+      }
+    ]
+  },
+  "linux-x64": {
+    "sourceCode": "https://github.com/FFmpeg/FFmpeg/tree/7adfbe40dc",
+    "archives": [
+      {
+        "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0.tar.xz",
+        "files": [
+          "ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0/bin/ffmpeg",
+          "ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0/bin/ffprobe"
+        ]
+      }
+    ]
+  },
+  "linux-arm64": {
+    "sourceCode": "https://github.com/FFmpeg/FFmpeg/tree/7adfbe40dc",
+    "archives": [
+      {
+        "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-linuxarm64-gpl-9.0.tar.xz",
+        "files": [
+          "ffmpeg-n9.0.2-39-g7adfbe40dc-linuxarm64-gpl-9.0/bin/ffmpeg",
+          "ffmpeg-n9.0.2-39-g7adfbe40dc-linuxarm64-gpl-9.0/bin/ffprobe"
+        ]
+      }
+    ]
+  },
+  "win32-x64": {
+    "archives": [
+      {
+        "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.7z",
+        "files": [
+          "ffmpeg-9.0.2-essentials_build/bin/ffmpeg.exe",
+          "ffmpeg-9.0.2-essentials_build/bin/ffprobe.exe"
+        ]
+      }
+    ]
+  }
+}

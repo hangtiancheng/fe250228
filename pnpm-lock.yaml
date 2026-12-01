@@ -206,16 +206,6 @@ settings:
 
 importers:
   .:
-    dependencies:
-      '@seankit/ffmpeg':
-        specifier: 9.0.1
-        version: 9.0.1
-      '@seankit/ffprobe':
-        specifier: 9.0.1
-        version: 9.0.1
-      electron-squirrel-startup:
-        specifier: ^1.0.1
-        version: 1.0.1(supports-color@7.2.0)
     devDependencies:
       '@base-ui/react':
         specifier: ^1.9.0
@@ -268,9 +258,6 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@types/electron-squirrel-startup':
-        specifier: ^1.0.2
-        version: 1.0.2
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -290,8 +277,8 @@ importers:
         specifier: ^0.5.1
         version: 0.5.1
       electron:
-        specifier: ^44.10.0
-        version: 44.10.0(supports-color@7.2.0)
+        specifier: ^45.5.0
+        version: 45.5.0(supports-color@7.2.0)
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -1371,100 +1358,6 @@ packages:
         integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==
       }
 
-  '@seankit/ffmpeg-darwin-arm64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-h1+K+Yl8zQ3Dzo/Jj5oTPSTAKvx9AzWlTqQr8Vx3+wgfTqwH+7qfHA1YWFyyduItwzJ9Bw5PQqo5k+nN2CZL9g==
-      }
-    cpu: [arm64]
-    os: [darwin]
-
-  '@seankit/ffmpeg-darwin-x64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-/gYyy/5Hx/EyxnECFxYap3x7JMFa6L6dtAkKN8MvE7mlmF7mwtXoeS5NvDUdO7qpRkLlvmKG6KeGRzCkRRKW7Q==
-      }
-    cpu: [x64]
-    os: [darwin]
-
-  '@seankit/ffmpeg-linux-arm64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-6+UDxEVWlrdt2GNbvVdQEvOmTwJl2aBNFwKGPfEUYqvSa9xWcif2Y7D4ID6qqMd2fbn6+/Tmtgso9GdNq/e41g==
-      }
-    cpu: [arm64]
-    os: [linux]
-
-  '@seankit/ffmpeg-linux-x64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-jg1gJJdGM/RXukmQFkSQ2n4uKWR/k3foM5Ck4zz/zNbAuiaOjPv6cxPl/hGLexVjOKLIcWPrHtNcHz+hdby29A==
-      }
-    cpu: [x64]
-    os: [linux]
-
-  '@seankit/ffmpeg-win32-x64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-mWrCqcLWBgG186mwg0o0GRyPQ7dDW6WMjmJeD0FDjtBftgUaJrSXFgr4Czdm1WBfz/5Wp4aZZEM3p/hUA0knAg==
-      }
-    cpu: [x64, arm64]
-    os: [win32]
-
-  '@seankit/ffmpeg@9.0.1':
-    resolution:
-      {
-        integrity: sha512-pKGV+zP2gbsT98zK9h+g/kSIPrX/4pV2WUIVzcJ44GQpNRdd70aXXDEKvZ8KI6ZAJHm6VFjbWGRU6gVLAvHTuw==
-      }
-    engines: { node: '>=18' }
-
-  '@seankit/ffprobe-darwin-arm64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-2UHNN+L1h8/YG1LCIqf7cRtfXCMruB0is2cdCPVepx5k8nb3w5SxcQQMrhMn4x6RnKGI1qyO1CiAW2rS8MIGzA==
-      }
-    cpu: [arm64]
-    os: [darwin]
-
-  '@seankit/ffprobe-darwin-x64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-MEh6hwt/Z2mzRP+DCJW5mLw+kMlbE22sczfgmRm0qeyHi/Pe27eN9t8KoQfqBIz1mrLFtS9PhUGxM4mmxAaSAQ==
-      }
-    cpu: [x64]
-    os: [darwin]
-
-  '@seankit/ffprobe-linux-arm64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-40ziXsgQ9D9+gpD1SfhGwRCSzVHYQe17xnEiZFSKfxPeAWqHSnt5cNXZDoHwjzU4yZB+DX0ovE4nJt7T74q5gQ==
-      }
-    cpu: [arm64]
-    os: [linux]
-
-  '@seankit/ffprobe-linux-x64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-nMqSTrHJQwxo/dZw/+bdSFkM8Mz3wvU2vS34PUlsncuwiuKemDVFS7nHo67PS+D7KqXiZ4r+KpW1VjV5TRZlmA==
-      }
-    cpu: [x64]
-    os: [linux]
-
-  '@seankit/ffprobe-win32-x64@9.0.1':
-    resolution:
-      {
-        integrity: sha512-YId+vRtsdafoTjNGggzjNyYA7MUzZ5R/C4sXeYqo1dJzcjeun0dCXGEs1fmoH+iNrMwu2IMliuy976emUEFQOg==
-      }
-    cpu: [x64, arm64]
-    os: [win32]
-
-  '@seankit/ffprobe@9.0.1':
-    resolution:
-      {
-        integrity: sha512-SGI7E+kCFB8kUzzML7dYeSXVh4+HPH8mqVPRAPdLEnArKQ9+larFBRqLzCMyxXi/y19DMDbARFkdAu3WFeEHUA==
-      }
-    engines: { node: '>=18' }
-
   '@sec-ant/readable-stream@0.4.1':
     resolution:
       {
@@ -1646,12 +1539,6 @@ packages:
     resolution:
       {
         integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==
-      }
-
-  '@types/electron-squirrel-startup@1.0.2':
-    resolution:
-      {
-        integrity: sha512-AzxnvBzNh8K/0SmxMmZtpJf1/IWoGXLP+pQDuUaVkPyotI8ryvAtBSqgxR/qOSvxWHYWrxkeNsJ+Ca5xOuUxJQ==
       }
 
   '@types/estree@1.0.10':
@@ -2460,17 +2347,6 @@ packages:
       }
     engines: { node: '>=10' }
 
-  debug@2.6.9:
-    resolution:
-      {
-        integrity: sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA==
-      }
-    peerDependencies:
-      supports-color: '*'
-    peerDependenciesMeta:
-      supports-color:
-        optional: true
-
   debug@3.2.7:
     resolution:
       {
@@ -2681,30 +2557,23 @@ packages:
     engines: { node: '>= 10.0' }
     hasBin: true
 
-  electron-squirrel-startup@1.0.1:
-    resolution:
-      {
-        integrity: sha512-sTfFIHGku+7PsHLJ7v0dRcZNkALrV+YEozINTW8X1nM//e5O3L+rfYuvSW00lmGHnYmUjARZulD8F2V8ISI9RA==
-      }
-    deprecated: This package is archived and deprecated, it will not get any updates.
-
   electron-to-chromium@1.5.471:
     resolution:
       {
         integrity: sha512-Lo7jyyneHRYUQYM3WZ2rBEei9FcUIwValFPLifTbr4NTpc6oyUB+nN2rrOtbn3CE5pgz930mYxRJeD+glR7d6Q==
       }
 
-  electron-winstaller@5.4.0:
+  electron-winstaller@5.4.4:
     resolution:
       {
-        integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==
+        integrity: sha512-j9ETcBGJaXxAY/b6UBpR7LZfjdU4BAO+yvr4ifqHEdyuc3UNCy91PDGkWKY5UQ4coHNYfnwFggrqD6QPeFGAlg==
       }
     engines: { node: '>=8.0.0' }
 
-  electron@44.10.0:
+  electron@45.5.0:
     resolution:
       {
-        integrity: sha512-ss4pCfrQKV4TWkuVYtWB4HmeysPZgB96cSYNKYZv1UVCRP4vQMGNW5oopFbvx6Bbfce1XtP5pm5RDuKehp0svQ==
+        integrity: sha512-rBQ0Czu1Qrtrs6Fygq7Qtfcgkhpt79SylMkaFb1AhtXItdxh0Wq3ERQoPfBYECYf+FxptAiXKCZ7p+H/39CWIA==
       }
     engines: { node: '>= 22.12.0' }
     hasBin: true
@@ -4673,12 +4542,6 @@ packages:
         integrity: sha512-FP+p8RB8OWpF3YZBCrP5gtADmtXApB5AMLn+vdyA+PyxCjrCs00mjyUozssO33cwDeT3wNGdLxJ5M//YqtHAJw==
       }
     hasBin: true
-
-  ms@2.0.0:
-    resolution:
-      {
-        integrity: sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==
-      }
 
   ms@2.1.3:
     resolution:
@@ -6779,7 +6642,7 @@ snapshots:
       '@electron-forge/maker-base': 8.0.1(supports-color@7.2.0)
       '@electron-forge/shared-types': 8.0.1(supports-color@7.2.0)
     optionalDependencies:
-      electron-winstaller: 5.4.0(supports-color@7.2.0)
+      electron-winstaller: 5.4.4(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -7254,52 +7117,6 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@seankit/ffmpeg-darwin-arm64@9.0.1':
-    optional: true
-
-  '@seankit/ffmpeg-darwin-x64@9.0.1':
-    optional: true
-
-  '@seankit/ffmpeg-linux-arm64@9.0.1':
-    optional: true
-
-  '@seankit/ffmpeg-linux-x64@9.0.1':
-    optional: true
-
-  '@seankit/ffmpeg-win32-x64@9.0.1':
-    optional: true
-
-  '@seankit/ffmpeg@9.0.1':
-    optionalDependencies:
-      '@seankit/ffmpeg-darwin-arm64': 9.0.1
-      '@seankit/ffmpeg-darwin-x64': 9.0.1
-      '@seankit/ffmpeg-linux-arm64': 9.0.1
-      '@seankit/ffmpeg-linux-x64': 9.0.1
-      '@seankit/ffmpeg-win32-x64': 9.0.1
-
-  '@seankit/ffprobe-darwin-arm64@9.0.1':
-    optional: true
-
-  '@seankit/ffprobe-darwin-x64@9.0.1':
-    optional: true
-
-  '@seankit/ffprobe-linux-arm64@9.0.1':
-    optional: true
-
-  '@seankit/ffprobe-linux-x64@9.0.1':
-    optional: true
-
-  '@seankit/ffprobe-win32-x64@9.0.1':
-    optional: true
-
-  '@seankit/ffprobe@9.0.1':
-    optionalDependencies:
-      '@seankit/ffprobe-darwin-arm64': 9.0.1
-      '@seankit/ffprobe-darwin-x64': 9.0.1
-      '@seankit/ffprobe-linux-arm64': 9.0.1
-      '@seankit/ffprobe-linux-x64': 9.0.1
-      '@seankit/ffprobe-win32-x64': 9.0.1
-
   '@sec-ant/readable-stream@0.4.1': {}
 
   '@shadcn/registry@0.2.1(supports-color@7.2.0)':
@@ -7416,8 +7233,6 @@ snapshots:
   '@types/debug@4.1.13':
     dependencies:
       '@types/ms': 2.1.0
-
-  '@types/electron-squirrel-startup@1.0.2': {}
 
   '@types/estree@1.0.10': {}
 
@@ -7921,12 +7736,6 @@ snapshots:
     dependencies:
       mimic-fn: 3.1.0
 
-  debug@2.6.9(supports-color@7.2.0):
-    dependencies:
-      ms: 2.0.0
-    optionalDependencies:
-      supports-color: 7.2.0
-
   debug@3.2.7(supports-color@7.2.0):
     dependencies:
       ms: 2.1.3
@@ -8077,20 +7886,15 @@ snapshots:
       - supports-color
     optional: true
 
-  electron-squirrel-startup@1.0.1(supports-color@7.2.0):
-    dependencies:
-      debug: 2.6.9(supports-color@7.2.0)
-    transitivePeerDependencies:
-      - supports-color
-
   electron-to-chromium@1.5.471: {}
 
-  electron-winstaller@5.4.0(supports-color@7.2.0):
+  electron-winstaller@5.4.4(supports-color@7.2.0):
     dependencies:
       '@electron/asar': 3.4.1
       debug: 4.4.3(supports-color@7.2.0)
       fs-extra: 7.0.1
       lodash: 4.18.1
+      semver: 7.8.5
       temp: 0.9.4
     optionalDependencies:
       '@electron/windows-sign': 1.2.2(supports-color@7.2.0)
@@ -8098,7 +7902,7 @@ snapshots:
       - supports-color
     optional: true
 
-  electron@44.10.0(supports-color@7.2.0):
+  electron@45.5.0(supports-color@7.2.0):
     dependencies:
       '@electron-internal/extract-zip': 1.0.8
       '@electron/get': 5.1.0(supports-color@7.2.0)
@@ -9418,8 +9222,6 @@ snapshots:
     dependencies:
       minimist: 1.2.8
     optional: true
-
-  ms@2.0.0: {}
 
   ms@2.1.3: {}
 

@@ -1,5 +1,11 @@
 {
-  "include": ["./forge.config.ts", "./vite.*.ts", "./src/main/**/*", "./src/preload/**/*"],
+  "include": [
+    "./forge.config.ts",
+    "./scripts/*.mts",
+    "./vite.*.ts",
+    "./src/main/**/*",
+    "./src/preload/**/*"
+  ],
   "compilerOptions": {
     "target": "esnext",
     "module": "esnext",
