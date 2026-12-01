@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans:
+    'Yukino', 'Maple Mono', Menlo, 'Cascadia Code', 'Sarasa Gothic SC', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-mono:
+    'Yukino', 'Maple Mono', Menlo, 'Cascadia Code', 'Sarasa Gothic SC', 'PingFang SC',
+    'Microsoft YaHei', monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #f6f2ff;
+  --foreground: #2d2344;
+  --card: #fdfbff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #c4afea;
+  --primary-foreground: #321d51;
+  --secondary: #eee5fa;
+  --secondary-foreground: #4b3768;
+  --muted: #f0e9fa;
+  --muted-foreground: #635575;
+  --accent: #e9defb;
+  --accent-foreground: var(--secondary-foreground);
+  --destructive: #a93652;
+  --destructive-foreground: #fff7fa;
+  --warning: #f5d897;
+  --warning-foreground: #543909;
+  --success: #267353;
+  --success-foreground: #f4fff8;
+  --border: #ddd0ef;
+  --input: #9b89b5;
+  --ring: #684995;
+  --chart-1: var(--ring);
+  --chart-2: var(--success);
+  --chart-3: var(--destructive);
+  --chart-4: #3d6896;
+  --chart-5: #916030;
+  @apply scheme-light;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #app {
+    @apply h-full overflow-hidden bg-background text-foreground;
+  }
+  body {
+    @apply antialiased;
+  }
+}
+
+#app {
+  @apply bg-[radial-gradient(130%_60%_at_50%_-12%,color-mix(in_oklch,var(--primary)_26%,transparent),transparent_62%)];
+}
+
+.window-frame {
+  @apply rounded-(--radius) border border-solid border-[color-mix(in_oklch,var(--ring)_22%,var(--border))];
+}
+
+.window-titlebar {
+  @apply bg-[linear-gradient(105deg,var(--accent),var(--background)_72%)];
+}
+
+.drag {
+  /* 可拖拽窗口 */
+  @apply [-webkit-app-region:drag];
+}
+
+/* And note that if you have made the whole window draggable, you must also mark buttons as non-draggable, otherwise it would be impossible for users to click on them */
+.no-drag {
+  @apply [-webkit-app-region:no-drag];
+}
+
+.tnum {
+  @apply tabular-nums;
+}
+
+::selection {
+  @apply text-primary-foreground bg-primary;
+}
+
+::-webkit-scrollbar {
+  @apply w-1.5;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-[3px] bg-[color-mix(in_oklch,var(--ring)_48%,var(--background))];
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-[color-mix(in_oklch,var(--ring)_72%,var(--background))];
+}

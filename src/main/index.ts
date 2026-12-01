@@ -1,0 +1,124 @@
+// App whenReady ->
+// Create window ->
+// Load preload ->
+// Load index.html ->
+// Load renderer
+
+import { join } from 'node:path'
+
+import { app, shell, BrowserWindow } from 'electron'
+import squirrelStartup from 'electron-squirrel-startup'
+
+import './ipc-handlers';
+
+const isDevelopment = !app.isPackaged
+
+function watchWindowShortcuts(window: BrowserWindow): void {
+  const { webContents } = window
+
+  webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') {
+      return
+    }
+
+    if (isDevelopment && input.code === 'F12') {
+      if (webContents.isDevToolsOpened()) {
+        webContents.closeDevTools()
+      } else {
+        webContents.openDevTools({ mode: 'undocked' })
+      }
+      return
+    }
+
+    const hasCommandModifier = input.control || input.meta
+    const reloadShortcut = hasCommandModifier && input.code === 'KeyR'
+    const devToolsShortcut =
+      input.code === 'KeyI' && ((input.alt && input.meta) || (input.control && input.shift))
+    const zoomShortcut =
+      hasCommandModifier && (input.code === 'Minus' || (input.code === 'Equal' && input.shift))
+
+    if (zoomShortcut || (!isDevelopment && (reloadShortcut || devToolsShortcut))) {
+      event.preventDefault()
+    }
+  })
+}
+
+function createWindow(): void {
+  const mainWindow = new BrowserWindow({
+    width: 350,
+    height: 650,
+    x: 1300,
+    y: 10,
+    // 创建 window 时, 不展示
+    show: false,
+    resizable: false,
+    // 无边框
+    frame: false,
+    backgroundColor: '#f6f2ff',
+    alwaysOnTop: true,
+    autoHideMenuBar: true,
+    ...(process.platform !== 'darwin'
+      ? {
+          icon: join(
+            app.getAppPath(),
+            process.platform === 'win32' ? 'resources/icon.ico' : 'resources/icon.png'
+          )
+        }
+      : {}),
+    webPreferences: {
+      preload: join(__dirname, 'preload.cjs'),
+      // contextIsolation 确保 main 进程和 renderer 渲染进程 (包括 preload 脚本, 一个窗口通常对应一个 renderer 进程, 类似 chrome 进程模型) 访问到的全局对象是不同的全局对象
+      contextIsolation: true,
+      // OS 级别的沙箱, 使得渲染进程只能使用 CPU 和内存, 隔离文件系统、网络、子进程等资源
+      sandbox: true
+    }
+  })
+  // once: 只侦听 1 次
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show()
+  })
+  mainWindow.webContents.on('will-navigate', (event) => {
+    if (event.url !== mainWindow.webContents.getURL()) {
+      event.preventDefault()
+    }
+  })
+  mainWindow.webContents.setWindowOpenHandler((details) => {
+    if (/^https?:\/\//iu.test(details.url)) {
+      void shell.openExternal(details.url).catch((error: unknown) => {
+        console.error('Could not open an external link', error)
+      })
+    }
+    return { action: 'deny' }
+  })
+  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    void mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL)
+  } else {
+    void mainWindow.loadFile(join(__dirname, '../renderer', MAIN_WINDOW_VITE_NAME, 'index.html'))
+  }
+}
+
+if (!squirrelStartup) {
+  void app.whenReady().then(() => {
+    if (isDevelopment && process.platform === 'darwin') {
+      app.dock?.setIcon(join(app.getAppPath(), 'resources/icon.png'))
+    }
+    if (process.platform === 'win32') {
+      app.setAppUserModelId(isDevelopment ? process.execPath : 'com.squirrel.fe250228.fe250228')
+    }
+    app.on('browser-window-created', (_, window) => {
+      watchWindowShortcuts(window)
+    })
+    createWindow()
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow()
+      }
+    })
+  })
+}
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})

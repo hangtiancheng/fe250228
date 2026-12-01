@@ -1,0 +1,183 @@
+import { execFile, spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import path from 'node:path'
+import { createInterface } from 'node:readline'
+import { promisify } from 'node:util'
+
+import { path as ffmpegPath } from '@seankit/ffmpeg'
+import { path as ffprobePath } from '@seankit/ffprobe'
+import type { IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow } from 'electron'
+
+import type { IConvertSettings, IVideoItem } from './types'
+
+const execFileAsync = promisify(execFile)
+
+function unpackedPath(binaryPath: string | null, tool: string) {
+  if (!binaryPath) {
+    throw new Error(`Missing bundled ${tool} for ${process.platform}-${process.arch}`)
+  }
+  return binaryPath.replace(
+    `${path.sep}app.asar${path.sep}`,
+    `${path.sep}app.asar.unpacked${path.sep}`
+  )
+}
+
+export default class FfmpegConverter {
+  private readonly window: BrowserWindow | null
+  private controller?: AbortController
+
+  constructor(
+    event: IpcMainInvokeEvent,
+    private videoItem: IVideoItem,
+    private settings: IConvertSettings
+  ) {
+    this.window = BrowserWindow.fromWebContents(event.sender)
+  }
+
+  private async probeDuration(binaryPath: string, signal: AbortSignal) {
+    try {
+      const { stdout } = await execFileAsync(
+        binaryPath,
+        [
+          '-v',
+          'error',
+          '-show_entries',
+          'format=duration',
+          '-of',
+          'csv=p=0',
+          '-i',
+          this.videoItem.filepath
+        ],
+        { signal, windowsHide: true, killSignal: 'SIGKILL' }
+      )
+      const duration = Number(stdout.trim())
+      return Number.isFinite(duration) && duration > 0 ? duration : undefined
+    } catch {
+      signal.throwIfAborted()
+      // Some inputs have no usable duration but can still be transcoded.
+      return undefined
+    }
+  }
+
+  private async transcode(
+    binaryPath: string,
+    outputPath: string,
+    scale: string,
+    duration: number | undefined,
+    signal: AbortSignal
+  ) {
+    const child = spawn(
+      binaryPath,
+      [
+        '-hide_banner',
+        '-nostdin',
+        '-nostats',
+        '-loglevel',
+        'error',
+        '-progress',
+        'pipe:1',
+        '-i',
+        this.videoItem.filepath,
+        '-c:v',
+        'libx264',
+        '-vf',
+        scale,
+        '-r',
+        String(this.settings.frame),
+        '-y',
+        outputPath
+      ],
+      { signal, killSignal: 'SIGKILL', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }
+    )
+
+    let stderr = ''
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => {
+      stderr = (stderr + chunk).slice(-8192)
+    })
+
+    const progress = createInterface({ input: child.stdout })
+    progress.on('line', (line) => {
+      if (signal.aborted || !duration || !line.startsWith('out_time_us=')) {
+        return
+      }
+      const seconds = Number(line.slice('out_time_us='.length)) / 1_000_000
+      if (Number.isFinite(seconds) && !this.window?.isDestroyed()) {
+        const percent = Math.max(0, Math.min(100, (seconds / duration) * 100))
+        this.window?.webContents.send('mainPublishChan', 'convert', percent)
+      }
+    })
+
+    await new Promise<void>((resolve, reject) => {
+      let processError: Error | undefined
+      child.once('error', (error) => {
+        processError = error
+      })
+      child.once('close', (code, exitSignal) => {
+        progress.close()
+        if (processError) {
+          reject(processError)
+        } else if (code === 0) {
+          resolve()
+        } else {
+          reject(new Error(stderr.trim() || `FFmpeg exited with ${exitSignal ?? code}`))
+        }
+      })
+    })
+  }
+
+  async convert() {
+    const { size, frame, outputDir } = this.settings
+    if (!outputDir || !existsSync(outputDir)) {
+      this.window?.webContents.send('mainPublishChan', 'error', {
+        code: 0x0,
+        detail: app.getPath('downloads')
+      })
+      return
+    }
+
+    this.controller = new AbortController()
+    const { signal } = this.controller
+    let outputPath: string | undefined
+    try {
+      if (!/^[1-9]\d*x[1-9]\d*$/.test(size) || !Number.isFinite(frame) || frame <= 0) {
+        throw new Error('Invalid conversion size or frame rate')
+      }
+      // Match the previous size API, which rounded each dimension to an even number.
+      const dimensions = size.split('x').map((value) => Math.round(Number(value) / 2) * 2)
+      const ffmpeg = unpackedPath(ffmpegPath, 'FFmpeg')
+      const ffprobe = unpackedPath(ffprobePath, 'FFprobe')
+      const duration = await this.probeDuration(ffprobe, signal)
+      signal.throwIfAborted()
+
+      const { name } = path.parse(this.videoItem.filename)
+      outputPath = path.join(outputDir, `${name}-${size}-${frame}-${Date.now()}.mp4`)
+      await this.transcode(ffmpeg, outputPath, `scale=${dimensions.join(':')}`, duration, signal)
+      signal.throwIfAborted()
+    } catch (error) {
+      if (!signal.aborted) {
+        console.error('Video conversion failed:', error)
+      }
+      if (outputPath) {
+        await rm(outputPath, { force: true }).catch((error: unknown) => {
+          console.error('Could not remove incomplete output:', error)
+        })
+      }
+      if (!this.window?.isDestroyed()) {
+        this.window?.webContents.send('mainPublishChan', 'error', { code: 0x1 })
+      }
+      return
+    } finally {
+      this.controller = undefined
+    }
+
+    if (!this.window?.isDestroyed()) {
+      this.window?.webContents.send('mainPublishChan', 'done', this.videoItem.filepath)
+    }
+  }
+
+  stop() {
+    this.controller?.abort()
+  }
+}
