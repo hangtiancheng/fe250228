@@ -71,7 +71,7 @@ The app follows Electron's classic three-process model.
 │ Main process (src/main)                                          │
 │  window lifecycle · native dialogs · file IO · FFmpeg engine     │
 └──────────────────────────────────────────────┬───────────────────┘
-                ^ invoke / send                V push (mainPublishChan)
+                ^ invoke / send                V push (main-publish-chan)
 ┌───────────────┴──────────────────────────────────────────────────┐
 │ Preload (src/preload)                                            │
 │  contextBridge → window.api                                     │
@@ -86,21 +86,21 @@ The app follows Electron's classic three-process model.
 
 ### IPC channels
 
-| Channel           | Direction       | Pattern         | Purpose                                    |
-| ----------------- | --------------- | --------------- | ------------------------------------------ |
-| `convertChan`     | Renderer → Main | `invoke/handle` | Start transcoding one video                |
-| `selectDirChan`   | Renderer → Main | `invoke/handle` | Open the native directory-selection dialog |
-| `stopChan`        | Renderer → Main | `send/on`       | Cancel the running conversion              |
-| `mainPublishChan` | Main → Renderer | `send/on`       | Push `convert` / `done` / `error` events   |
+| Channel             | Direction       | Pattern         | Purpose                                    |
+| ------------------- | --------------- | --------------- | ------------------------------------------ |
+| `convert-chan`      | Renderer → Main | `invoke/handle` | Start transcoding one video                |
+| `select-dir-chan`   | Renderer → Main | `invoke/handle` | Open the native directory-selection dialog |
+| `stop-chan`         | Renderer → Main | `send/on`       | Cancel the running conversion              |
+| `main-publish-chan` | Main → Renderer | `send/on`       | Push `convert` / `done` / `error` events   |
 
-`mainPublishChan` payloads: `convert` carries the progress percent, `done` carries the source file's path, and `error` carries `{ code }` — `0x0` for a missing output directory (auto-fallback to Downloads) and `0x1` for cancellation or conversion failure.
+`main-publish-chan` payloads: `convert` carries the progress percent, `done` carries the source file's path, and `error` carries `{ code }` — `0x0` for a missing output directory (auto-fallback to Downloads) and `0x1` for cancellation or conversion failure.
 
 ### Conversion flow
 
 1. Files added via the picker or drag-and-drop are resolved to real paths with `webUtils.getPathForFile` and stored in the Zustand video store as `pending`.
-2. `startConvert` picks the first pending video and invokes `convertChan` with the current settings.
+2. `startConvert` picks the first pending video and invokes `convert-chan` with the current settings.
 3. The main process uses FFprobe to read the duration and runs FFmpeg with `libx264` at the chosen size and fps, writing to `{outputDir}/{name}-{size}-{frame}-{timestamp}.mp4`.
-4. The main process reads elapsed output time from FFmpeg's `-progress` stream and sends percentage updates to the renderer over `mainPublishChan`.
+4. The main process reads elapsed output time from FFmpeg's `-progress` stream and sends percentage updates to the renderer over `main-publish-chan`.
 5. On success, the renderer marks the file `done` and starts the next `pending` video. On failure or cancellation, the main process removes the partial output.
 
 > **Packaging note:** `forge.config.ts` verifies the platform binaries before packaging and unpacks the executables. `src/main/ffmpeg-converter.ts` resolves those executables in `app.asar.unpacked` when launching them.
@@ -136,13 +136,13 @@ fe250228
 
 ## Tech Stack
 
-| Layer   | Technology                                                                        |
-| ------- | --------------------------------------------------------------------------------- |
-| Shell   | Electron · Vite · Electron Forge                                                  |
-| UI      | React 18 · Ant Design 5 (dark algorithm) · Tailwind CSS 4 · @phosphor-icons/react |
-| State   | Zustand 5                                                                         |
-| Media   | Node.js child processes · bundled FFmpeg/FFprobe binaries                         |
-| Tooling | TypeScript (strict, dual node/web tsconfigs) · ESLint · Prettier                  |
+| Layer   | Technology                                                       |
+| ------- | ---------------------------------------------------------------- |
+| Shell   | Electron · Vite · Electron Forge                                 |
+| UI      | React 18 · Tailwind CSS 4 · @phosphor-icons/react                |
+| State   | Zustand 5                                                        |
+| Media   | Node.js child processes · bundled FFmpeg/FFprobe binaries        |
+| Tooling | TypeScript (strict, dual node/web tsconfigs) · ESLint · Prettier |
 
 ## License
 

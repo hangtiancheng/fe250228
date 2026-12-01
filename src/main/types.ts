@@ -17,3 +17,6 @@ export interface ErrorReplyVal {
   code: 0x0 | 0x1
   detail?: string
 }
+
+export type IpcChannel =
+  'window-control-chan' | 'convert-chan' | 'select-dir-chan' | 'main-publish-chan' | 'stop-chan'

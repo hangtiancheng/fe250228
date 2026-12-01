@@ -3,11 +3,11 @@ import { BrowserWindow, ipcMain } from 'electron'
 
 import FfmpegConverter from './ffmpeg-converter'
 import { selectDir } from './select-directory'
-import type { IConvertSettings, IVideoItem } from './types'
+import type { IConvertSettings, IpcChannel, IVideoItem } from './types'
 
 let ffmpegConverter: FfmpegConverter | undefined = undefined
 
-ipcMain.on('windowControlChan', (event, action: unknown) => {
+ipcMain.on('window-control-chan' satisfies IpcChannel, (event, action: unknown) => {
   if (event.senderFrame !== event.sender.mainFrame) {
     return
   }
@@ -21,7 +21,7 @@ ipcMain.on('windowControlChan', (event, action: unknown) => {
 })
 
 ipcMain.handle(
-  'convertChan',
+  'convert-chan' satisfies IpcChannel,
   async (
     event: IpcMainInvokeEvent,
     videoItem: IVideoItem,
@@ -32,10 +32,10 @@ ipcMain.handle(
   }
 )
 
-ipcMain.handle('selectDirChan', async (): Promise<string> => {
+ipcMain.handle('select-dir-chan' satisfies IpcChannel, async (): Promise<string> => {
   return selectDir()
 })
 
-ipcMain.on('stopChan', () => {
+ipcMain.on('stop-chan' satisfies IpcChannel, () => {
   ffmpegConverter?.stop()
 })

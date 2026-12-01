@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { app, shell, BrowserWindow } from 'electron'
 import squirrelStartup from 'electron-squirrel-startup'
 
-import './ipc-handlers';
+import './ipc-handlers'
 
 const isDevelopment = !app.isPackaged
 

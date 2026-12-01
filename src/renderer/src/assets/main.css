@@ -125,7 +125,7 @@
 }
 
 ::selection {
-  @apply text-primary-foreground bg-primary;
+  @apply bg-primary text-primary-foreground;
 }
 
 ::-webkit-scrollbar {

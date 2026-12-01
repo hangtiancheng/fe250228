@@ -10,7 +10,7 @@ import { path as ffprobePath } from '@seankit/ffprobe'
 import type { IpcMainInvokeEvent } from 'electron'
 import { app, BrowserWindow } from 'electron'
 
-import type { IConvertSettings, IVideoItem } from './types'
+import type { IConvertSettings, IpcChannel, IVideoItem } from './types'
 
 const execFileAsync = promisify(execFile)
 
@@ -105,7 +105,7 @@ export default class FfmpegConverter {
       const seconds = Number(line.slice('out_time_us='.length)) / 1_000_000
       if (Number.isFinite(seconds) && !this.window?.isDestroyed()) {
         const percent = Math.max(0, Math.min(100, (seconds / duration) * 100))
-        this.window?.webContents.send('mainPublishChan', 'convert', percent)
+        this.window?.webContents.send('main-publish-chan' satisfies IpcChannel, 'convert', percent)
       }
     })
 
@@ -130,7 +130,7 @@ export default class FfmpegConverter {
   async convert() {
     const { size, frame, outputDir } = this.settings
     if (!outputDir || !existsSync(outputDir)) {
-      this.window?.webContents.send('mainPublishChan', 'error', {
+      this.window?.webContents.send('main-publish-chan' satisfies IpcChannel, 'error', {
         code: 0x0,
         detail: app.getPath('downloads')
       })
@@ -165,7 +165,9 @@ export default class FfmpegConverter {
         })
       }
       if (!this.window?.isDestroyed()) {
-        this.window?.webContents.send('mainPublishChan', 'error', { code: 0x1 })
+        this.window?.webContents.send('main-publish-chan' satisfies IpcChannel, 'error', {
+          code: 0x1
+        })
       }
       return
     } finally {
@@ -173,7 +175,11 @@ export default class FfmpegConverter {
     }
 
     if (!this.window?.isDestroyed()) {
-      this.window?.webContents.send('mainPublishChan', 'done', this.videoItem.filepath)
+      this.window?.webContents.send(
+        'main-publish-chan' satisfies IpcChannel,
+        'done',
+        this.videoItem.filepath
+      )
     }
   }
 
