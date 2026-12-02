@@ -3,8 +3,8 @@ import type { ConvertSettings, VideoItem, VideoState } from '../main/types'
 declare global {
   interface Window {
     electronApi: {
-      minimizeWindow: () => void
-      closeWindow: () => void
+      minimizeWindow: () => Promise<void>
+      closeWindow: () => Promise<void>
       convert: (videoItem: VideoItem, settings: ConvertSettings) => Promise<void>
       selectDir: () => Promise<string>
       getFilePath: (file: File) => string

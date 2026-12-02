@@ -1,5 +1,5 @@
+import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { XIcon } from '@phosphor-icons/react'
-import { cn } from 'cn'
 import type { JSX } from 'react'
 
 import { removeVideo } from '../hooks/use-video'
@@ -7,6 +7,7 @@ import type { VideoItem, VideoState } from '../types'
 
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
+import { ProgressIndicator, ProgressTrack } from './ui/progress'
 
 const stateMeta: Record<
   VideoState,
@@ -28,10 +29,15 @@ export default function VideoItem({ video, idx }: VideoItemProps): JSX.Element {
 
   return (
     <li className="relative overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
-      <div
-        className={cn('absolute inset-0 origin-left transition-transform duration-300', meta.fill)}
-        style={{ transform: `scaleX(${video.progress / 100})` }}
-      />
+      <ProgressPrimitive.Root
+        aria-label={`${video.filename} 转码进度`}
+        value={video.progress}
+        className="absolute inset-0"
+      >
+        <ProgressTrack className="h-full rounded-none bg-transparent">
+          <ProgressIndicator className={`transition-[width] duration-300 ${meta.fill}`} />
+        </ProgressTrack>
+      </ProgressPrimitive.Root>
       <div className="relative flex items-center gap-2.5 px-3 py-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-medium text-foreground" title={video.filename}>
@@ -39,7 +45,7 @@ export default function VideoItem({ video, idx }: VideoItemProps): JSX.Element {
           </p>
           <div className="mt-1 flex items-center gap-1.5">
             <Badge variant={meta.badge}>{meta.label}</Badge>
-            <span className="tnum font-mono text-[10px] text-muted-foreground">
+            <span aria-hidden="true" className="tnum font-mono text-[10px] text-muted-foreground">
               {video.progress}%
             </span>
           </div>

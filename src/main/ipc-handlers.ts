@@ -8,17 +8,23 @@ import { WindowAction } from './types'
 
 let ffmpegConverter: FfmpegConverter | undefined = undefined
 
-ipcMain.on('window:control' satisfies IpcChannel, (event, action: WindowAction) => {
+ipcMain.handle('window:control' satisfies IpcChannel, (event, action: WindowAction): void => {
   if (event.senderFrame !== event.sender.mainFrame) {
     return
   }
 
   const webContents = event.sender
   const window = BrowserWindow.fromWebContents(webContents)
+  if (!window) {
+    // Electron native component
+    // import { dialog } from 'electron'
+    // dialog.showErrorBox('Error', 'Window not found'); return;
+    throw new Error('Window not found')
+  }
   if (action === WindowAction.Minimize) {
-    window?.minimize()
+    window.minimize()
   } else if (action === WindowAction.Close) {
-    window?.close()
+    window.close()
   }
 })
 

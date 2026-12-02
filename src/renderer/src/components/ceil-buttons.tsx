@@ -48,8 +48,11 @@ export default function CeilButtons(): JSX.Element {
         }}
       />
 
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon"
+        aria-label="添加视频"
         title="点击或拖入视频文件"
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
@@ -65,12 +68,12 @@ export default function CeilButtons(): JSX.Element {
           addFiles(e.dataTransfer.files)
         }}
         className={cn(
-          'flex size-20 cursor-pointer items-center justify-center rounded-2xl border border-dashed border-input bg-card text-muted-foreground shadow-sm transition-all duration-200 hover:border-ring hover:bg-accent hover:text-accent-foreground hover:shadow-md',
+          'size-20 cursor-pointer rounded-2xl border-dashed border-input bg-card text-muted-foreground shadow-sm duration-200 hover:border-ring hover:bg-accent hover:text-accent-foreground hover:shadow-md',
           dragOver && 'scale-105 border-ring bg-accent text-accent-foreground shadow-md'
         )}
       >
         <PlusIcon aria-hidden="true" className="size-9" />
-      </button>
+      </Button>
 
       <Button
         type="button"

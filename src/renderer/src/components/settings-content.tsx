@@ -102,16 +102,19 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
           <Badge key={v} variant={current === v ? 'default' : 'secondary'}>
             {label(v)}
             {idx > defaultIdx && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`删除 ${label(v)}`}
                 title="删除"
                 onClick={() => {
                   removeItem(type, idx)
                 }}
-                className="-mr-1 ml-0.5 flex cursor-pointer items-center rounded-full opacity-60 transition-opacity hover:opacity-100"
+                className="-mr-1 size-4 cursor-pointer rounded-full text-inherit opacity-60 hover:bg-transparent hover:text-inherit hover:opacity-100 focus-visible:opacity-100"
               >
                 <XIcon aria-hidden="true" className="size-3" />
-              </button>
+              </Button>
             )}
           </Badge>
         ))}

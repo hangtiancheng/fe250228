@@ -5,6 +5,7 @@ import SettingsContent from '../components/settings-content'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
+import { feedback } from '../feedback'
 import { useSettingsStore } from '../store/use-settings-store'
 
 export default function ConvertSettings(): JSX.Element {
@@ -12,9 +13,13 @@ export default function ConvertSettings(): JSX.Element {
   const setOutputDir = useSettingsStore((s) => s.setOutputDir)
 
   const handleSelectDir = async (): Promise<void> => {
-    const dir = await window.electronApi.selectDir()
-    if (dir) {
-      setOutputDir(dir)
+    try {
+      const dir = await window.electronApi.selectDir()
+      if (dir) {
+        setOutputDir(dir)
+      }
+    } catch {
+      feedback.message.error('无法打开目录选择器', 'select-dir')
     }
   }
 

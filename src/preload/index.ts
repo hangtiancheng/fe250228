@@ -2,6 +2,7 @@ import type { IpcRendererEvent } from 'electron'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 import type { ConvertSettings, IpcChannel, VideoItem, VideoState } from '../main/types'
+import { WindowAction } from '../main/types'
 
 // preload 脚本指在 renderer 前预加载的脚本, 区别于 renderer 代码, preload 脚本可以拿到 contextBridge, ipcRender 等特权 api
 
@@ -15,12 +16,11 @@ import type { ConvertSettings, IpcChannel, VideoItem, VideoState } from '../main
 const API_KEY = 'electronApi'
 
 const electronApi = {
-  minimizeWindow: (): void => {
-    // Send an asynchronous message to the main process via channel
-    ipcRenderer.send('window:control' satisfies IpcChannel, 'minimize')
+  minimizeWindow: async (): Promise<void> => {
+    await ipcRenderer.invoke('window:control' satisfies IpcChannel, WindowAction.Minimize)
   },
-  closeWindow: (): void => {
-    ipcRenderer.send('window:control' satisfies IpcChannel, 'close')
+  closeWindow: async (): Promise<void> => {
+    await ipcRenderer.invoke('window:control' satisfies IpcChannel, WindowAction.Close)
   },
   convert: async (videoItem: VideoItem, settings: ConvertSettings): Promise<void> => {
     await ipcRenderer.invoke('convert' satisfies IpcChannel, videoItem, settings)

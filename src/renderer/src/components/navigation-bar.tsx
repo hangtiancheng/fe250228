@@ -1,6 +1,8 @@
 import { FilmSlateIcon, MinusIcon, XIcon } from '@phosphor-icons/react'
 import type { JSX } from 'react'
 
+import { feedback } from '../feedback'
+
 import { Button } from './ui/button'
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 
@@ -52,7 +54,11 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
           className="text-muted-foreground"
           aria-label="最小化窗口"
           title="最小化"
-          onClick={window.electronApi.minimizeWindow}
+          onClick={() => {
+            void window.electronApi.minimizeWindow().catch(() => {
+              feedback.message.error('无法最小化窗口', 'window-control')
+            })
+          }}
         >
           <MinusIcon aria-hidden="true" weight="bold" className="size-3.5" />
         </Button>
@@ -63,7 +69,11 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
           className="text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
           aria-label="关闭窗口"
           title="关闭"
-          onClick={window.electronApi.closeWindow}
+          onClick={() => {
+            void window.electronApi.closeWindow().catch(() => {
+              feedback.message.error('无法关闭窗口', 'window-control')
+            })
+          }}
         >
           <XIcon aria-hidden="true" weight="bold" className="size-3.5" />
         </Button>
