@@ -12,6 +12,8 @@ import type { IConvertSettings, IpcChannel, IVideoItem, VideoState } from '../ma
 // 加载页面 index.html ->
 // 执行页面 javascript
 
+const API_KEY = 'electronApi'
+
 const electronApi = {
   minimizeWindow: (): void => {
     // Send an asynchronous message to the main process via channel
@@ -43,7 +45,7 @@ const electronApi = {
   stop() {
     ipcRenderer.send('stop-chan' satisfies IpcChannel)
   }
-}
+} satisfies Window[typeof API_KEY]
 
 // preload with contextIsolation enabled
-contextBridge.exposeInMainWorld('electronApi', electronApi)
+contextBridge.exposeInMainWorld(API_KEY, electronApi)
