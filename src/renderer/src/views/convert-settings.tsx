@@ -12,7 +12,7 @@ export default function ConvertSettings(): JSX.Element {
   const setOutputDir = useSettingsStore((s) => s.setOutputDir)
 
   const handleSelectDir = async (): Promise<void> => {
-    const dir = await window.api.selectDir()
+    const dir = await window.electronApi.selectDir()
     if (dir) {
       setOutputDir(dir)
     }

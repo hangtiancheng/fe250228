@@ -52,7 +52,7 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
           className="text-muted-foreground"
           aria-label="最小化窗口"
           title="最小化"
-          onClick={window.api.minimizeWindow}
+          onClick={window.electronApi.minimizeWindow}
         >
           <MinusIcon aria-hidden="true" weight="bold" className="size-3.5" />
         </Button>
@@ -63,7 +63,7 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
           className="text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
           aria-label="关闭窗口"
           title="关闭"
-          onClick={window.api.closeWindow}
+          onClick={window.electronApi.closeWindow}
         >
           <XIcon aria-hidden="true" weight="bold" className="size-3.5" />
         </Button>

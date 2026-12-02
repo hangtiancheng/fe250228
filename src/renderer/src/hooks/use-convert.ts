@@ -33,11 +33,11 @@ function callConvert(): void {
   convertingFilepath = video.filepath
   patchVideo(video.filepath, { state: 'convert', progress: 0 })
   const { size, frame, outputDir } = useSettingsStore.getState()
-  void window.api.convert({ ...video, state: 'convert' }, { size, frame, outputDir })
+  void window.electronApi.convert({ ...video, state: 'convert' }, { size, frame, outputDir })
 }
 
 export function stopConvert(): void {
-  window.api.stop()
+  window.electronApi.stop()
 }
 
 export function subscribeMainOnce(): void {
@@ -46,7 +46,7 @@ export function subscribeMainOnce(): void {
   }
   subscribed = true
 
-  window.api.subscribeMain((type, replyVal) => {
+  window.electronApi.subscribeMain((type, replyVal) => {
     const { videoList, patchVideo } = useVideoStore.getState()
 
     switch (type) {

@@ -173,3 +173,4 @@ target
 **/.yukino/
 
 .playwright-cli/
+.workbuddy/

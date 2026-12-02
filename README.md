@@ -74,10 +74,10 @@ The app follows Electron's classic three-process model.
                 ^ invoke / send                V push (main-publish-chan)
 ┌───────────────┴──────────────────────────────────────────────────┐
 │ Preload (src/preload)                                            │
-│  contextBridge → window.api                                     │
+│  contextBridge → window.electronApi                             │
 │  (convert · selectDir · getFilePath · subscribeMain · stop)      │
 └──────────────────────────────────────────────┬───────────────────┘
-                ^ window.api.*                 V events
+                ^ window.electronApi.*         V events
 ┌───────────────┴──────────────────────────────────────────────────┐
 │ Renderer (src/renderer)                                          │
 │  React 18 SPA · Zustand stores · Ant Design dark theme           │
@@ -117,8 +117,8 @@ fe250228
 │   │   ├── dir.ts             # Native directory-selection dialog
 │   │   └── types.ts           # Shared types (IVideoItem, IConvertSettings, VideoState…)
 │   ├── preload/
-│   │   ├── index.ts           # contextBridge — selectively exposes window.api
-│   │   └── index.d.ts         # Type declarations for window.api
+│   │   ├── index.ts           # contextBridge — selectively exposes window.electronApi
+│   │   └── index.d.ts         # Type declarations for window.electronApi
 │   └── renderer/src           # Renderer process (React SPA)
 │       ├── main.tsx           # React root & zh-CN locale
 │       ├── App.tsx            # View switching (home / settings)

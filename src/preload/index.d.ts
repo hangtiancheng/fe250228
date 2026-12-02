@@ -2,7 +2,7 @@ import type { IConvertSettings, IVideoItem, VideoState } from '../main/types'
 
 declare global {
   interface Window {
-    api: {
+    electronApi: {
       minimizeWindow: () => void
       closeWindow: () => void
       convert: (videoItem: IVideoItem, settings: IConvertSettings) => Promise<void>

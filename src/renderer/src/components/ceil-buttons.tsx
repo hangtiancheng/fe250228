@@ -16,7 +16,7 @@ function addFiles(files: FileList | File[]): void {
     }
     addVideo({
       filename: file.name,
-      filepath: window.api.getFilePath(file),
+      filepath: window.electronApi.getFilePath(file),
       progress: 0,
       state: 'pending'
     })
