@@ -1,12 +1,12 @@
 export type VideoState = 'pending' | 'convert' | 'done' | 'error'
 
-export interface IConvertSettings {
+export interface ConvertSettings {
   size: string
   frame: number
   outputDir?: string
 }
 
-export interface IVideoItem {
+export interface VideoItem {
   filename: string
   filepath: string
   progress: number

@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import type { JSX } from 'react'
 
 import { removeVideo } from '../hooks/use-video'
-import type { IVideoItem, VideoState } from '../types'
+import type { VideoItem, VideoState } from '../types'
 
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -19,7 +19,7 @@ const stateMeta: Record<
 }
 
 interface VideoItemProps {
-  video: IVideoItem
+  video: VideoItem
   idx: number
 }
 

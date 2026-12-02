@@ -1,7 +1,7 @@
 import type { IpcRendererEvent } from 'electron'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
-import type { IConvertSettings, IpcChannel, IVideoItem, VideoState } from '../main/types'
+import type { ConvertSettings, IpcChannel, VideoItem, VideoState } from '../main/types'
 
 // preload 脚本指在 renderer 前预加载的脚本, 区别于 renderer 代码, preload 脚本可以拿到 contextBridge, ipcRender 等特权 api
 
@@ -17,17 +17,17 @@ const API_KEY = 'electronApi'
 const electronApi = {
   minimizeWindow: (): void => {
     // Send an asynchronous message to the main process via channel
-    ipcRenderer.send('window-control-chan' satisfies IpcChannel, 'minimize')
+    ipcRenderer.send('window:control' satisfies IpcChannel, 'minimize')
   },
   closeWindow: (): void => {
-    ipcRenderer.send('window-control-chan' satisfies IpcChannel, 'close')
+    ipcRenderer.send('window:control' satisfies IpcChannel, 'close')
   },
-  convert: async (videoItem: IVideoItem, settings: IConvertSettings): Promise<void> => {
-    await ipcRenderer.invoke('convert-chan' satisfies IpcChannel, videoItem, settings)
+  convert: async (videoItem: VideoItem, settings: ConvertSettings): Promise<void> => {
+    await ipcRenderer.invoke('convert' satisfies IpcChannel, videoItem, settings)
   },
 
   selectDir: async (): Promise<string> => {
-    const dir: unknown = await ipcRenderer.invoke('select-dir-chan' satisfies IpcChannel)
+    const dir: unknown = await ipcRenderer.invoke('select:dir' satisfies IpcChannel)
     return typeof dir === 'string' ? dir : ''
   },
   getFilePath: (file: File): string => {
@@ -35,7 +35,7 @@ const electronApi = {
   },
   subscribeMain: (callback: (type_: VideoState, replyVal_?: unknown) => void): void => {
     ipcRenderer.on(
-      'main-publish-chan' satisfies IpcChannel,
+      'main:publish' satisfies IpcChannel,
       (_event: IpcRendererEvent, type: VideoState, replyVal?: unknown) => {
         callback(type, replyVal)
       }
@@ -43,7 +43,7 @@ const electronApi = {
   },
 
   stop() {
-    ipcRenderer.send('stop-chan' satisfies IpcChannel)
+    ipcRenderer.send('stop' satisfies IpcChannel)
   }
 } satisfies Window[typeof API_KEY]
 

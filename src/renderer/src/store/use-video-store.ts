@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 
-import type { IVideoItem, VideoState } from '../types'
+import type { VideoItem, VideoState } from '../types'
 
 interface VideoStore {
-  videoList: IVideoItem[]
-  setVideoList: (videoList: IVideoItem[]) => void
-  patchVideo: (filepath: string, patch: Partial<Pick<IVideoItem, 'progress' | 'state'>>) => void
+  videoList: VideoItem[]
+  setVideoList: (videoList: VideoItem[]) => void
+  patchVideo: (filepath: string, patch: Partial<Pick<VideoItem, 'progress' | 'state'>>) => void
 }
 
 export const useVideoStore = create<VideoStore>()((set) => ({
@@ -20,4 +20,4 @@ export const useVideoStore = create<VideoStore>()((set) => ({
   }
 }))
 
-export type { IVideoItem, VideoState }
+export type { VideoItem as IVideoItem, VideoState }

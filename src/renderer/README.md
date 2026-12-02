@@ -56,7 +56,7 @@ world 1004 和 Main World 主世界 (id = 0)、Isolated World 隔离世界 (id =
 
 自定义隔离世界用途: 运行第三方脚本或插件, 提供给该隔离世界一套受控 API, 同时页面看不到该受控 API
 
-(自定义) 隔离世界和 Main World 共享渲染进程、共享同一颗 DOM 树, 不是安全沙箱; (自定义) 隔离世界可以读写 DOM, 页面导航后, 所有 world 会重建, id 仅在当前帧 (frame) 内有效
+(自定义) 隔离世界和 Main World 共享渲染进程、共享同一颗 DOM 树, 不是安全沙箱; (自定义) 隔离世界可以读写 DOM, 页面导航后, 所有 world 会重建, id 仅在当前框 (frame, 不是帧) 内有效
 
 ## 什么时候用哪个
 
@@ -67,5 +67,5 @@ world 1004 和 Main World 主世界 (id = 0)、Isolated World 隔离世界 (id =
 
 ```text
 页面 JS (world 0)            preload 脚本 (world 999)               主进程
-window.electronApi.convert(...)  ->  ipcRenderer.invoke('convert-chan')  ->  ipcMain.handle(...)
+window.electronApi.convert(...)  ->  ipcRenderer.invoke('convert')  ->  ipcMain.handle(...)
 ```

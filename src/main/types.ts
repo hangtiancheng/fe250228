@@ -1,12 +1,12 @@
 export type VideoState = 'pending' | 'convert' | 'done' | 'error'
 
-export interface IConvertSettings {
+export interface ConvertSettings {
   size: string
   frame: number
   outputDir?: string
 }
 
-export interface IVideoItem {
+export interface VideoItem {
   filename: string
   filepath: string
   progress: number
@@ -18,5 +18,9 @@ export interface ErrorReplyVal {
   detail?: string
 }
 
-export type IpcChannel =
-  'window-control-chan' | 'convert-chan' | 'select-dir-chan' | 'main-publish-chan' | 'stop-chan'
+export type IpcChannel = 'window:control' | 'convert' | 'select:dir' | 'main:publish' | 'stop'
+
+export enum WindowAction {
+  Minimize = 'minimize',
+  Close = 'close'
+}

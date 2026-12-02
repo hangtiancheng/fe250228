@@ -3,39 +3,41 @@ import { BrowserWindow, ipcMain } from 'electron'
 
 import FfmpegConverter from './ffmpeg-converter'
 import { selectDir } from './select-directory'
-import type { IConvertSettings, IpcChannel, IVideoItem } from './types'
+import type { ConvertSettings, IpcChannel, VideoItem } from './types'
+import { WindowAction } from './types'
 
 let ffmpegConverter: FfmpegConverter | undefined = undefined
 
-ipcMain.on('window-control-chan' satisfies IpcChannel, (event, action: unknown) => {
+ipcMain.on('window:control' satisfies IpcChannel, (event, action: WindowAction) => {
   if (event.senderFrame !== event.sender.mainFrame) {
     return
   }
 
-  const window = BrowserWindow.fromWebContents(event.sender)
-  if (action === 'minimize') {
+  const webContents = event.sender
+  const window = BrowserWindow.fromWebContents(webContents)
+  if (action === WindowAction.Minimize) {
     window?.minimize()
-  } else if (action === 'close') {
+  } else if (action === WindowAction.Close) {
     window?.close()
   }
 })
 
 ipcMain.handle(
-  'convert-chan' satisfies IpcChannel,
+  'convert' satisfies IpcChannel,
   async (
     event: IpcMainInvokeEvent,
-    videoItem: IVideoItem,
-    settings: IConvertSettings
+    videoItem: VideoItem,
+    settings: ConvertSettings
   ): Promise<void> => {
     ffmpegConverter = new FfmpegConverter(event, videoItem, settings)
     await ffmpegConverter.convert()
   }
 )
 
-ipcMain.handle('select-dir-chan' satisfies IpcChannel, async (): Promise<string> => {
+ipcMain.handle('select:dir' satisfies IpcChannel, async (): Promise<string> => {
   return selectDir()
 })
 
-ipcMain.on('stop-chan' satisfies IpcChannel, () => {
+ipcMain.on('stop' satisfies IpcChannel, () => {
   ffmpegConverter?.stop()
 })

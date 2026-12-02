@@ -10,7 +10,7 @@ import { app, BrowserWindow } from 'electron'
 
 import type { FfmpegTool } from './ffmpeg-paths.mts'
 import { ffmpegBinaryName, ffmpegCachePath } from './ffmpeg-paths.mts'
-import type { IConvertSettings, IpcChannel, IVideoItem } from './types'
+import type { ConvertSettings, IpcChannel, VideoItem } from './types'
 
 const execFileAsync = promisify(execFile)
 
@@ -31,8 +31,8 @@ export default class FfmpegConverter {
 
   constructor(
     event: IpcMainInvokeEvent,
-    private videoItem: IVideoItem,
-    private settings: IConvertSettings
+    private videoItem: VideoItem,
+    private settings: ConvertSettings
   ) {
     this.window = BrowserWindow.fromWebContents(event.sender)
   }
@@ -106,7 +106,7 @@ export default class FfmpegConverter {
       const seconds = Number(line.slice('out_time_us='.length)) / 1_000_000
       if (Number.isFinite(seconds) && !this.window?.isDestroyed()) {
         const percent = Math.max(0, Math.min(100, (seconds / duration) * 100))
-        this.window?.webContents.send('main-publish-chan' satisfies IpcChannel, 'convert', percent)
+        this.window?.webContents.send('main:publish' satisfies IpcChannel, 'convert', percent)
       }
     })
 
@@ -131,7 +131,7 @@ export default class FfmpegConverter {
   async convert() {
     const { size, frame, outputDir } = this.settings
     if (!outputDir || !existsSync(outputDir)) {
-      this.window?.webContents.send('main-publish-chan' satisfies IpcChannel, 'error', {
+      this.window?.webContents.send('main:publish' satisfies IpcChannel, 'error', {
         code: 0x0,
         detail: app.getPath('downloads')
       })
@@ -166,7 +166,7 @@ export default class FfmpegConverter {
         })
       }
       if (!this.window?.isDestroyed()) {
-        this.window?.webContents.send('main-publish-chan' satisfies IpcChannel, 'error', {
+        this.window?.webContents.send('main:publish' satisfies IpcChannel, 'error', {
           code: 0x1
         })
       }
@@ -177,7 +177,7 @@ export default class FfmpegConverter {
 
     if (!this.window?.isDestroyed()) {
       this.window?.webContents.send(
-        'main-publish-chan' satisfies IpcChannel,
+        'main:publish' satisfies IpcChannel,
         'done',
         this.videoItem.filepath
       )

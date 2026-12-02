@@ -1,10 +1,10 @@
 import { feedback } from '../feedback'
 import { useVideoStore } from '../store/use-video-store'
-import type { IVideoItem } from '../types'
+import type { VideoItem } from '../types'
 
 import { useConvertStore } from './use-convert'
 
-export function addVideo(video: IVideoItem): void {
+export function addVideo(video: VideoItem): void {
   const { videoList, setVideoList } = useVideoStore.getState()
   if (videoList.some((v) => v.filepath === video.filepath)) {
     feedback.message.error('视频重复', 'add-video')
