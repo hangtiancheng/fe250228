@@ -31,13 +31,18 @@ interface Command {
 }
 
 const commands: Command[] = [
-  { id: 'addVideos', ...appCommands.addVideos, icon: PlusIcon, keywords: '导入 打开 add open' },
-  { id: 'start', label: '开始转码', icon: PlayCircleIcon, keywords: '转换 start convert' },
-  { id: 'stop', label: '结束转码', icon: StopCircleIcon, keywords: '停止 取消 stop cancel' },
-  { id: 'reset', label: '全部重置', icon: ArrowCounterClockwiseIcon, keywords: '队列 reset' },
-  { id: 'clear', label: '全部清空', icon: EraserIcon, keywords: '移除 删除 clear remove' },
-  { id: 'home', ...appCommands.home, icon: FilmSlateIcon, keywords: '首页 返回 home' },
-  { id: 'settings', ...appCommands.settings, icon: GearSixIcon, keywords: '配置 settings' }
+  { id: 'addVideos', ...appCommands.addVideos, icon: PlusIcon, keywords: 'add open import' },
+  {
+    id: 'start',
+    label: 'Start Transcoding',
+    icon: PlayCircleIcon,
+    keywords: 'start convert encode'
+  },
+  { id: 'stop', label: 'Stop Transcoding', icon: StopCircleIcon, keywords: 'stop cancel' },
+  { id: 'reset', label: 'Reset All', icon: ArrowCounterClockwiseIcon, keywords: 'queue restart' },
+  { id: 'clear', label: 'Clear All', icon: EraserIcon, keywords: 'remove delete queue' },
+  { id: 'home', ...appCommands.home, icon: FilmSlateIcon, keywords: 'home back queue' },
+  { id: 'settings', ...appCommands.settings, icon: GearSixIcon, keywords: 'configure preferences' }
 ]
 
 interface CommandPaletteProps {
@@ -89,13 +94,13 @@ export default function CommandPalette({ open, onExecute }: CommandPaletteProps)
             />
             <Autocomplete.Input
               ref={inputRef}
-              aria-label="搜索命令"
-              placeholder="搜索命令…"
+              aria-label="Search commands"
+              placeholder="Search commands…"
               className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
           <Autocomplete.Empty className="px-3 py-6 text-center text-sm text-muted-foreground empty:hidden">
-            没有匹配的命令
+            No matching commands
           </Autocomplete.Empty>
           <Autocomplete.List className="max-h-72 overflow-y-auto p-1.5 data-empty:hidden">
             {(command: Command) => (
@@ -124,13 +129,13 @@ export default function CommandPalette({ open, onExecute }: CommandPaletteProps)
         </Autocomplete.Root>
         <Dialog.Description className="flex gap-3 border-t border-border px-3 py-2 text-xs text-muted-foreground">
           <span>
-            <kbd>↑↓</kbd> 选择
+            <kbd>↑↓</kbd> Navigate
           </span>
           <span>
-            <kbd>Enter</kbd> 执行
+            <kbd>Enter</kbd> Run
           </span>
           <span>
-            <kbd>Esc</kbd> 关闭
+            <kbd>Esc</kbd> Close
           </span>
         </Dialog.Description>
       </Dialog.Popup>

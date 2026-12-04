@@ -10,6 +10,18 @@ import { logger } from './logger'
 
 const isMac = process.platform === 'darwin'
 
+const alwaysOnTopMenuItem = {
+  id: 'alwaysOnTop',
+  label: 'Always on Top',
+  type: 'checkbox',
+  enabled: false,
+  click: (item, focusedWindow) => {
+    const window =
+      focusedWindow instanceof BrowserWindow ? focusedWindow : BrowserWindow.getAllWindows()[0]
+    window?.setAlwaysOnTop(item.checked)
+  }
+} satisfies MenuItemConstructorOptions
+
 function commandItem(command: AppCommand): MenuItemConstructorOptions {
   const definition = appCommands[command]
 
@@ -35,38 +47,38 @@ function commandItem(command: AppCommand): MenuItemConstructorOptions {
 export function installApplicationMenu(isDevelopment: boolean): void {
   const template: MenuItemConstructorOptions[] = [
     {
-      label: '文件',
+      label: 'File',
       submenu: [
         commandItem('addVideos'),
         { type: 'separator' },
-        { role: 'close', label: '关闭窗口' },
-        ...(isMac ? [] : ([{ role: 'quit', label: '退出' }] satisfies MenuItemConstructorOptions[]))
+        { role: 'close', label: 'Close Window' },
+        ...(isMac ? [] : ([{ role: 'quit', label: 'Quit' }] satisfies MenuItemConstructorOptions[]))
       ]
     },
     {
-      label: '编辑',
+      label: 'Edit',
       submenu: [
-        { role: 'undo', label: '撤销' },
-        { role: 'redo', label: '重做' },
+        { role: 'undo', label: 'Undo' },
+        { role: 'redo', label: 'Redo' },
         { type: 'separator' },
-        { role: 'cut', label: '剪切' },
-        { role: 'copy', label: '复制' },
-        { role: 'paste', label: '粘贴' },
+        { role: 'cut', label: 'Cut' },
+        { role: 'copy', label: 'Copy' },
+        { role: 'paste', label: 'Paste' },
         ...(isMac
           ? ([
-              { role: 'pasteAndMatchStyle', label: '粘贴并匹配样式' }
+              { role: 'pasteAndMatchStyle', label: 'Paste and Match Style' }
             ] satisfies MenuItemConstructorOptions[])
           : []),
-        { role: 'delete', label: '删除' },
-        { role: 'selectAll', label: '全选' },
+        { role: 'delete', label: 'Delete' },
+        { role: 'selectAll', label: 'Select All' },
         ...(isMac
           ? ([
               { type: 'separator' },
               {
-                label: '朗读',
+                label: 'Speech',
                 submenu: [
-                  { role: 'startSpeaking', label: '开始朗读' },
-                  { role: 'stopSpeaking', label: '停止朗读' }
+                  { role: 'startSpeaking', label: 'Start Speaking' },
+                  { role: 'stopSpeaking', label: 'Stop Speaking' }
                 ]
               }
             ] satisfies MenuItemConstructorOptions[])
@@ -74,7 +86,7 @@ export function installApplicationMenu(isDevelopment: boolean): void {
       ]
     },
     {
-      label: '视图',
+      label: 'View',
       submenu: [
         commandItem('commandPalette'),
         { type: 'separator' },
@@ -83,14 +95,15 @@ export function installApplicationMenu(isDevelopment: boolean): void {
       ]
     },
     {
-      label: '窗口',
+      label: 'Window',
       role: 'windowMenu',
       submenu: [
-        { role: 'minimize', label: '最小化' },
+        { role: 'minimize', label: 'Minimize' },
+        alwaysOnTopMenuItem,
         ...(isMac
           ? ([
               { type: 'separator' },
-              { role: 'front', label: '全部置于前面' }
+              { role: 'front', label: 'Bring All to Front' }
             ] satisfies MenuItemConstructorOptions[])
           : [])
       ]
@@ -102,37 +115,37 @@ export function installApplicationMenu(isDevelopment: boolean): void {
       label: app.name,
       role: 'appMenu',
       submenu: [
-        { role: 'about', label: `关于 ${app.name}` },
+        { role: 'about', label: `About ${app.name}` },
         commandItem('settings'),
         { type: 'separator' },
-        { role: 'services', label: '服务' },
+        { role: 'services', label: 'Services' },
         { type: 'separator' },
-        { role: 'hide', label: `隐藏 ${app.name}` },
-        { role: 'hideOthers', label: '隐藏其他应用' },
-        { role: 'unhide', label: '显示全部' },
+        { role: 'hide', label: `Hide ${app.name}` },
+        { role: 'hideOthers', label: 'Hide Others' },
+        { role: 'unhide', label: 'Show All' },
         { type: 'separator' },
-        { role: 'quit', label: `退出 ${app.name}` }
+        { role: 'quit', label: `Quit ${app.name}` }
       ]
     } satisfies MenuItemConstructorOptions)
   }
 
   if (isDevelopment) {
     template.push({
-      label: '开发',
+      label: 'Developer',
       submenu: [
-        { role: 'reload', label: '重新加载' },
-        { role: 'forceReload', label: '强制重新加载' },
-        { role: 'toggleDevTools', label: '切换开发者工具' }
+        { role: 'reload', label: 'Reload' },
+        { role: 'forceReload', label: 'Force Reload' },
+        { role: 'toggleDevTools', label: 'Toggle Developer Tools' }
       ]
     })
   }
 
   template.push({
     role: 'help',
-    label: '帮助',
+    label: 'Help',
     submenu: [
       {
-        label: 'GitHub 仓库',
+        label: 'GitHub Repository',
         click: () => {
           void shell.openExternal(homepage).catch((err: unknown) => {
             logger.error({ err }, 'Could not open the GitHub repository')
@@ -153,6 +166,23 @@ export function setApplicationCommandsEnabled(enabled: boolean): void {
       item.enabled = enabled
     }
   }
+}
+
+export function watchAlwaysOnTop(window: BrowserWindow): void {
+  const item = Menu.getApplicationMenu()?.getMenuItemById(alwaysOnTopMenuItem.id)
+  if (!item) {
+    return
+  }
+
+  item.checked = window.isAlwaysOnTop()
+  item.enabled = true
+  window.on('always-on-top-changed', (_, alwaysOnTop) => {
+    item.checked = alwaysOnTop
+  })
+  window.once('closed', () => {
+    item.enabled = false
+    item.checked = false
+  })
 }
 
 ipcMain.on(ipcChannels.showAppMenu, (event, x: number, y: number) => {

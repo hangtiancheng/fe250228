@@ -111,7 +111,7 @@
 }
 
 .drag {
-  /* 可拖拽窗口 */
+  /* Allow dragging the window. */
   @apply [-webkit-app-region:drag];
 }
 

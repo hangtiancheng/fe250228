@@ -16,8 +16,8 @@ export default function VideoList(): JSX.Element {
           <EmptyMedia variant="icon">
             <FilmStripIcon aria-hidden="true" />
           </EmptyMedia>
-          <EmptyTitle>暂无视频</EmptyTitle>
-          <EmptyDescription>点击上方按钮添加, 或直接拖入视频文件</EmptyDescription>
+          <EmptyTitle>No videos yet</EmptyTitle>
+          <EmptyDescription>Use the add button above or drop video files onto it.</EmptyDescription>
         </EmptyHeader>
       </Empty>
     )

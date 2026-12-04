@@ -8,53 +8,53 @@ const framePattern = /^[1-9]\d*(\.\d+)?$/
 export function addSize(newItem: string): void {
   const trimmed = newItem.trim()
   if (!trimmed) {
-    feedback.message.error('请输入分辨率', 'settings')
+    feedback.message.error('Enter a resolution', 'settings')
     return
   }
   if (!sizePattern.test(trimmed)) {
-    feedback.message.error('格式错误, 示例: 1920x1080', 'settings')
+    feedback.message.error('Enter a resolution like 1920x1080', 'settings')
     return
   }
   const { sizeOptions, setSizeOptions, setSize } = useSettingsStore.getState()
   if (sizeOptions.includes(trimmed)) {
-    feedback.message.error('分辨率重复', 'settings')
+    feedback.message.error('This resolution already exists', 'settings')
     return
   }
   setSizeOptions([...sizeOptions, trimmed])
   setSize(trimmed)
-  feedback.message.success('添加分辨率成功', 'settings')
+  feedback.message.success('Resolution added', 'settings')
 }
 
 export function addFrame(newItem: string): void {
   const trimmed = newItem.trim()
   if (!trimmed) {
-    feedback.message.error('请输入帧数', 'settings')
+    feedback.message.error('Enter a frame rate', 'settings')
     return
   }
   if (!framePattern.test(trimmed)) {
-    feedback.message.error('格式错误, 示例: 60', 'settings')
+    feedback.message.error('Enter a frame rate like 60', 'settings')
     return
   }
   const frame = Math.round(parseFloat(trimmed) * 10) / 10
   const { frameOptions, setFrameOptions, setFrame } = useSettingsStore.getState()
   if (frameOptions.includes(frame)) {
-    feedback.message.error('帧数重复', 'settings')
+    feedback.message.error('This frame rate already exists', 'settings')
     return
   }
   setFrameOptions([...frameOptions, frame])
   setFrame(frame)
-  feedback.message.success('添加帧数成功', 'settings')
+  feedback.message.success('Frame rate added', 'settings')
 }
 
 export function removeItem(type: 'size' | 'frame', idx: number): void {
   const defaultIdx = type === 'size' ? defaultSizeIdx : defaultFrameIdx
   if (idx <= defaultIdx) {
-    feedback.message.error('内置选项, 禁止删除', 'settings')
+    feedback.message.error('Built-in presets cannot be deleted', 'settings')
     return
   }
   feedback.modal.confirm({
-    title: '确定删除?',
-    confirmText: '删除',
+    title: 'Delete this preset?',
+    confirmText: 'Delete',
     destructive: true,
     onOk: () => {
       const store = useSettingsStore.getState()

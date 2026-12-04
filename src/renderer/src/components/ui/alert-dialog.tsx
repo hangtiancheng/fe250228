@@ -65,9 +65,9 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
   )
 }
 
-// sm 是 TailwindCSS 的响应式前缀, 视口宽度到达 sm 断点时才应用后面的类
-// 小屏: flex-col-reverse, 上边是确定按钮, 下边是取消按钮
-// 大屏: flex-row + justify-end, 左边是取消按钮, 右边是确定按钮, 两个按钮右对齐
+// Tailwind applies the sm: classes at the small breakpoint and above.
+// On narrow screens, Confirm appears above Cancel.
+// On wider screens, Cancel appears to the left of Confirm and both are right-aligned.
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div

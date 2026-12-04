@@ -10,11 +10,11 @@ let isSelectingVideos = false
 export function addVideo(video: VideoFile): void {
   const { videoList, setVideoList } = useVideoStore.getState()
   if (videoList.some((v) => v.filepath === video.filepath)) {
-    feedback.message.error('视频重复', 'add-video')
+    feedback.message.error('This video is already in the queue', 'add-video')
     return
   }
   setVideoList([...videoList, { ...video, progress: 0, state: 'pending' }])
-  feedback.message.success('添加视频成功', 'add-video')
+  feedback.message.success('Video added', 'add-video')
 }
 
 export async function openVideos(): Promise<boolean> {
@@ -30,7 +30,7 @@ export async function openVideos(): Promise<boolean> {
     }
     return videos.length > 0
   } catch {
-    feedback.message.error('无法打开视频选择器', 'add-video')
+    feedback.message.error('Could not open the video picker', 'add-video')
     return false
   } finally {
     isSelectingVideos = false
@@ -40,7 +40,10 @@ export async function openVideos(): Promise<boolean> {
 export function removeVideo(idx: number): void {
   const { videoList, setVideoList } = useVideoStore.getState()
   if (videoList[idx]?.state === 'convert') {
-    feedback.message.error('转码中, 禁止删除', 'remove-video')
+    feedback.message.error(
+      'Wait for transcoding to finish before removing this video',
+      'remove-video'
+    )
     return
   }
   setVideoList(videoList.filter((_, i) => i !== idx))
@@ -51,9 +54,9 @@ export function removeAll(): void {
     return
   }
   feedback.modal.confirm({
-    title: '确定清空?',
-    content: '将移除列表中的全部视频',
-    confirmText: '清空',
+    title: 'Clear the queue?',
+    content: 'This will remove every video from the queue.',
+    confirmText: 'Clear All',
     destructive: true,
     onOk: () => {
       useVideoStore.getState().setVideoList([])
@@ -66,9 +69,9 @@ export function resetAll(): void {
     return
   }
   feedback.modal.confirm({
-    title: '确定重置?',
-    content: '全部视频将回到等待状态',
-    confirmText: '重置',
+    title: 'Reset the queue?',
+    content: 'All videos will return to Pending.',
+    confirmText: 'Reset All',
     onOk: () => {
       const { videoList, setVideoList } = useVideoStore.getState()
       setVideoList(videoList.map((v) => ({ ...v, progress: 0, state: 'pending' })))

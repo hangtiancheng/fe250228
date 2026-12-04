@@ -31,8 +31,8 @@ export default function CeilButtons(): JSX.Element {
         type="button"
         variant="outline"
         size="icon"
-        aria-label="添加视频"
-        title="点击或拖入视频文件"
+        aria-label="Add videos"
+        title="Click or drop video files here"
         onClick={() => {
           void openVideos()
         }}
@@ -58,7 +58,7 @@ export default function CeilButtons(): JSX.Element {
 
       <Button
         type="button"
-        title="开始转码"
+        title="Start transcoding"
         disabled={isConverting}
         onClick={startConvert}
         className="size-20 rounded-2xl"

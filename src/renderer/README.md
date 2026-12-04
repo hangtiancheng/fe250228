@@ -1,74 +1,54 @@
-# renderer 进程与 contextBridge
+# Renderer process and contextBridge
 
-> Electron 渲染进程的世界模型, `contextBridge.exposeInMainWorld` 和 `contextBridge.exposeInIsolatedWorld`
-
-一个 Electron 渲染进程可以有多个 JS 世界, 多个 JS 世界共享同一棵 DOM 树, 但每个 JS 世界有独立的全局对象 globalThis、原型链 prototype chain 和全局变量
+An Electron renderer can contain multiple JavaScript worlds. They share a DOM, but each world has its own global object, prototype chain, and global variables. DOM changes are visible across worlds. Changes to JavaScript globals stay in the world where they were made.
 
 ```text
-渲染进程 (renderer process)
+Renderer process
 │
 ├─ Main World (world 0)
-│    执行页面的 js 代码
-│    window / document 指向 Main World 的 globalThis, globalThis.document
+│    Runs the page's JavaScript.
+│    window and document refer to the Main World's globals.
 │
 ├─ Isolated World (world 999)
-│    开启 contextIsolation 时, 执行 preload 脚本
-│    有有独立的全局对象 globalThis、原型链 prototype chain 和全局变量
-│    可以读写 DOM, 也能拿到 ipcRenderer, contextBridge 等特权 API
+│    Runs the preload script when contextIsolation is enabled.
+│    Can access the DOM and privileged APIs such as ipcRenderer and contextBridge.
 │
-└─ 共享同一棵 DOM 树
-     修改 DOM, Main World 和 Isolated World 都可见, 修改 JS 全局对象互不影响
+└─ Shared DOM
 ```
 
-### Main World
+Context isolation keeps the preload script and its privileged APIs separate from untrusted page code. It also prevents changes to JavaScript prototypes in the Main World from affecting the preload script.
 
-执行页面的 JS 代码的世界, world id 为 0; Main World 的 JS 页面代码不可信
+## Custom isolated worlds
 
-### Isolated World
+Use world IDs of 1000 or greater for custom worlds. They share the renderer process and can read and modify the frame's DOM. World IDs are local to each frame, and navigation replaces the JavaScript contexts. The renderer's operating system sandbox applies to the process as a whole.
 
-一个 Electron 渲染进程中额外创建的 JS 上下文, 该上下文和 Main World 共享同一颗 DOM 树, 但是 JS 全局隔离; `contextIsolation: true` 时, preload 脚本跑在 Electron 渲染进程的 Isolated World (world id 为 999); 自定义隔离世界建议使用 >= 1000 的 id
-
-隔离世界不是为了限制 DOM 操作, 而是把 preload 脚本的「可信代码 + 特权 API」与 Main World 不可信页面代码, 同时避免页面代码污染原型链影响 preload 脚本
-
-### 自定义隔离世界 (id >= 1000+)
-
-- Main World 主世界的 id = 0
-- Isolated World 隔离世界的 id = 999
-- 自定义隔离世界的 id >= 1000
-  - 使用 `webFrame.executeJavaScriptInIsolatedWorld(1004, { name, securityOrigin, csp })` 创建自定义隔离世界
-  - name 自定义世界名
-  - securityOrigin 安全源
-  - csp 内容安全策略
+A custom world can run plugin code with a limited API exposed specifically to that world. It has access to the APIs explicitly exposed to it through `contextBridge.exposeInIsolatedWorld`.
 
 ```ts
-// 在 world 1004 中跑一个脚本, 该 world 没有 preload 特权
-webFrame.executeJavaScriptInIsolatedWorld(1004, [
-  { code: 'window.addEventListener("click", () => console.log("plugin"))' }
-])
+webFrame.setIsolatedWorldInfo(1004, { name: 'Plugin' })
 
-// 再将这套受控 API 提供给 world 1004
 contextBridge.exposeInIsolatedWorld(1004, 'pluginApi', {
   ping: () => 'pong'
 })
+
+await webFrame.executeJavaScriptInIsolatedWorld(1004, [
+  { code: 'console.log(window.pluginApi.ping())' }
+])
 ```
 
-world 1004 和 Main World 主世界 (id = 0)、Isolated World 隔离世界 (id = 999) 一样共享一颗 DOM 树、JS 全局隔离，但是默认没有 preload 特权: 拿不到 ipcRenderer, contextBridge 等特权 API, 除非通过 `exposeInIsolatedWorld` 显式传递
+`webFrame.setIsolatedWorldInfo` also accepts a `securityOrigin` and a `csp` to configure the world's origin and Content Security Policy.
 
-自定义隔离世界用途: 运行第三方脚本或插件, 提供给该隔离世界一套受控 API, 同时页面看不到该受控 API
+## Choosing a bridge method
 
-(自定义) 隔离世界和 Main World 共享渲染进程、共享同一颗 DOM 树, 不是安全沙箱; (自定义) 隔离世界可以读写 DOM, 页面导航后, 所有 world 会重建, id 仅在当前框 (frame, 不是帧) 内有效
+- Use `exposeInMainWorld` when the page needs to call an API, such as window controls or the folder picker.
+- Use `exposeInIsolatedWorld` when JavaScript in a specific isolated world needs the API.
 
-## 什么时候用哪个
-
-- 页面需要调用 (窗口控制、选择目录等): 使用 `exposeInMainWorld`
-- 只有隔离世界的代码需要、页面无需调用: 使用 `exposeInIsolatedWorld`。
-
-## 5. 一次完整调用
+## Example conversion request
 
 ```text
-页面 JS (world 0)            window.electronApi.convert(...)
+Page JavaScript (world 0)    window.electronApi.convert(...)
   ↓
-preload 脚本 (world 999)      ipcRenderer.invoke(ipcChannels.startConversion, ...)
+Preload script (world 999)   ipcRenderer.invoke(ipcChannels.startConversion, ...)
   ↓
-主进程                       ipcMain.handle(ipcChannels.startConversion, ...)
+Main process                 ipcMain.handle(ipcChannels.startConversion, ...)
 ```

@@ -11,8 +11,8 @@ import { selectDir } from './select-directory'
 
 let ffmpegConverter: FfmpegConverter | undefined = undefined
 
-// ipcMain.handle: ipcRenderer.invoke -> ipcMain.handle, 请求/响应
-// ipcMain.on: ipcRenderer.send -> ipcMain.on, 单向通知, 不等待结果
+// Use ipcMain.handle for requests from ipcRenderer.invoke that return a result.
+// Use ipcMain.on for one-way notifications from ipcRenderer.send.
 ipcMain.handle(
   ipcChannels.controlWindow,
   (event: IpcMainInvokeEvent, action: WindowAction): void => {
@@ -59,11 +59,11 @@ ipcMain.handle(ipcChannels.selectVideos, async (event): Promise<VideoFile[]> => 
   }
 
   const { canceled, filePaths } = await dialog.showOpenDialog(window, {
-    title: '添加视频',
+    title: 'Add Videos',
     properties: ['openFile', 'multiSelections'],
     filters: [
       {
-        name: '视频',
+        name: 'Video Files',
         extensions: [
           'mp4',
           'mkv',
@@ -79,7 +79,7 @@ ipcMain.handle(ipcChannels.selectVideos, async (event): Promise<VideoFile[]> => 
           '3gp'
         ]
       },
-      { name: '所有文件', extensions: ['*'] }
+      { name: 'All Files', extensions: ['*'] }
     ]
   })
 

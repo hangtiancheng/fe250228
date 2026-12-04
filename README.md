@@ -2,7 +2,7 @@
 
 # fe250228
 
-**A compact, always-on-top desktop video transcoder built with Electron.**
+**A compact desktop video transcoder built with Electron.**
 Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-c4afea.svg)](./LICENSE)
@@ -17,9 +17,7 @@ Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 
 ## Overview
 
-`fe250228` is a lightweight Electron desktop app that batch-transcodes videos into H.264/MP4 using a fully bundled FFmpeg toolchain. It renders as a small, always-on-top widget with a light lavender UI: add files by click or drag-and-drop, choose a resolution and frame-rate preset, hit start, and watch live progress stream in from the main process — one file after another through a serial queue.
-
-> The in-app UI is localized in Simplified Chinese (`zh-CN`).
+`fe250228` is a lightweight Electron desktop app that batch-transcodes videos into H.264/MP4 using a fully bundled FFmpeg toolchain. It renders as a small widget with a light lavender UI. Add files with the picker or drag and drop, choose a resolution and frame-rate preset, and watch live progress as the app processes each file in the queue.
 
 ## Features
 
@@ -29,6 +27,7 @@ Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 - **Live progress** — per-file percentage read from FFmpeg's progress stream straight into the UI, rendered as an in-card fill bar
 - **Full queue control** — stop a running conversion, clear the whole list, or reset everything back to pending
 - **Output directory selection** — native OS dialog; falls back to the Downloads folder when unset
+- **Always on Top** — new windows start pinned above other windows. Toggle **Window → Always on Top** from the macOS menu bar or the app menu button on Windows and Linux.
 - **Zero setup** — the app ships with FFmpeg and FFprobe for offline conversion, with no system installation required
 - **Hardened renderer** — context isolation plus a strict Content-Security-Policy; only a minimal, typed API surface crosses the process boundary
 
@@ -117,7 +116,8 @@ On `conversion:status`, `convert` carries the progress percentage, `done` carrie
 fe250228
 ├── src
 │   ├── main/                  # Main process (Node.js)
-│   │   ├── index.ts           # App lifecycle & window creation (350×650, always-on-top)
+│   │   ├── index.ts           # App lifecycle & window creation
+│   │   ├── application-menu.ts  # Native menus and the Always on Top toggle
 │   │   ├── ipc.ts             # IPC channel registration
 │   │   ├── ffmpeg-converter.ts      # FFmpeg and FFprobe child processes
 │   │   ├── dir.ts             # Native directory-selection dialog
@@ -126,7 +126,7 @@ fe250228
 │   │   ├── index.ts           # contextBridge — selectively exposes window.electronApi
 │   │   └── index.d.ts         # Type declarations for window.electronApi
 │   └── renderer/src           # Renderer process (React SPA)
-│       ├── main.tsx           # React root & zh-CN locale
+│       ├── main.tsx           # React root
 │       ├── App.tsx            # View switching (home / settings)
 │       ├── views/             # ConvertHome · ConvertSettings
 │       ├── components/        # Nav bar, video list, action buttons, settings cards…

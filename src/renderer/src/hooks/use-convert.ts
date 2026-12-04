@@ -26,7 +26,7 @@ function callConvert(): void {
   const { videoList, patchVideo } = useVideoStore.getState()
   const video = videoList.find((v) => v.state === 'pending')
   if (!video) {
-    feedback.message.warning('请添加视频', 'convert')
+    feedback.message.warning('Add videos to start transcoding', 'convert')
     useConvertStore.setState({ isConverting: false })
     return
   }
@@ -63,7 +63,7 @@ export function subscribeMainOnce(): void {
           break
         }
         patchVideo(filepath, { state: 'done', progress: 100 })
-        feedback.message.success(`${video.filename} 转码完成`)
+        feedback.message.success(`Finished transcoding ${video.filename}`)
         const next = useVideoStore.getState().videoList.find((v) => v.state === 'pending')
         if (next) {
           callConvert()
@@ -79,10 +79,10 @@ export function subscribeMainOnce(): void {
         if (code === 0x0) {
           patchVideo(convertingFilepath, { state: 'pending', progress: 0 })
           useSettingsStore.getState().setOutputDir(detail ?? '')
-          feedback.message.error('请选择输出目录', 'convert')
+          feedback.message.error('Select an output folder', 'convert')
         } else {
           patchVideo(convertingFilepath, { state: 'error' })
-          feedback.message.warning('转码结束', 'convert')
+          feedback.message.warning('Transcoding ended', 'convert')
         }
         break
       }

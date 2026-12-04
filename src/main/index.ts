@@ -8,7 +8,11 @@ import { join } from 'node:path'
 
 import { app, shell, BrowserWindow } from 'electron'
 
-import { installApplicationMenu, setApplicationCommandsEnabled } from './application-menu'
+import {
+  installApplicationMenu,
+  setApplicationCommandsEnabled,
+  watchAlwaysOnTop
+} from './application-menu'
 import './ipc-handlers'
 import { logger } from './logger'
 import { handleSquirrelEvent } from './squirrel-events'
@@ -62,10 +66,10 @@ function createWindow(): void {
     height: 650,
     x: 1300,
     y: 10,
-    // 创建 window 时, 不展示
+    // Keep the window hidden until the renderer is ready.
     show: false,
     resizable: false,
-    // 无边框
+    // Use the renderer's custom title bar.
     frame: false,
     backgroundColor: '#f6f2ff',
     alwaysOnTop: true,
@@ -80,13 +84,13 @@ function createWindow(): void {
       : {}),
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
-      // contextIsolation 确保 main 进程和 renderer 渲染进程 (包括 preload 脚本, 一个窗口通常对应一个 renderer 进程, 类似 chrome 进程模型) 访问到的全局对象是不同的全局对象
+      // Run the preload script in a separate JavaScript context from the page.
       contextIsolation: true,
-      // OS 级别的沙箱, 使得渲染进程只能使用 CPU 和内存, 隔离文件系统、网络、子进程等资源
+      // Restrict the renderer's direct access to operating system resources.
       sandbox: true
     }
   })
-  // once: 只侦听 1 次
+  watchAlwaysOnTop(mainWindow)
   mainWindow.once('ready-to-show', () => {
     setApplicationCommandsEnabled(true)
     mainWindow.show()

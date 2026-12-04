@@ -13,15 +13,15 @@ export default function FloorButtons(): JSX.Element {
     <section className="flex justify-center gap-2">
       <Button size="sm" onClick={stopConvert}>
         <StopCircleIcon aria-hidden="true" data-icon="inline-start" />
-        结束转码
+        Stop
       </Button>
       <Button size="sm" variant="destructive" disabled={isConverting} onClick={removeAll}>
         <EraserIcon aria-hidden="true" data-icon="inline-start" />
-        全部清空
+        Clear All
       </Button>
       <Button size="sm" variant="outline" disabled={isConverting} onClick={resetAll}>
         <ArrowCounterClockwiseIcon aria-hidden="true" data-icon="inline-start" />
-        全部重置
+        Reset All
       </Button>
     </section>
   )

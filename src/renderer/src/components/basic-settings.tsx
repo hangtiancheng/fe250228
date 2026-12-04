@@ -30,7 +30,7 @@ export default function BasicSettings(): JSX.Element {
         }}
       >
         <SelectTrigger className="flex-1">
-          <SelectValue placeholder="选择分辨率" />
+          <SelectValue placeholder="Select resolution" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -52,7 +52,7 @@ export default function BasicSettings(): JSX.Element {
         }}
       >
         <SelectTrigger className="w-28">
-          <SelectValue>{(value) => (value == null ? '选择帧数' : `${value} fps`)}</SelectValue>
+          <SelectValue>{(value) => (value == null ? 'Frame rate' : `${value} fps`)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

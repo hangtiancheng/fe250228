@@ -4,14 +4,9 @@ import { ipcChannels, WindowAction } from '@shared/types'
 import type { IpcRendererEvent } from 'electron'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
-// preload 脚本指在 renderer 前预加载的脚本, 区别于 renderer 代码, preload 脚本可以拿到 contextBridge, ipcRender 等特权 api
-
-// 顺序
-// 创建 BrowserWindow ->
-// 启动渲染进程 ->
-// 执行 preload 脚本 ->
-// 加载页面 index.html ->
-// 执行页面 javascript
+// Electron creates the BrowserWindow and starts its renderer process.
+// The preload script runs before the page loads and can access privileged APIs
+// such as contextBridge and ipcRenderer.
 
 const API_KEY = 'electronApi'
 

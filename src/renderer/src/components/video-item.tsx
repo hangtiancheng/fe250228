@@ -13,10 +13,10 @@ const stateMeta: Record<
   VideoState,
   { label: string; fill: string; badge: 'outline' | 'default' | 'success' | 'destructive' }
 > = {
-  pending: { label: '等待', fill: 'bg-transparent', badge: 'outline' },
-  convert: { label: '转码中', fill: 'bg-primary/10', badge: 'default' },
-  done: { label: '完成', fill: 'bg-success/10', badge: 'success' },
-  error: { label: '错误', fill: 'bg-destructive/10', badge: 'destructive' }
+  pending: { label: 'Pending', fill: 'bg-transparent', badge: 'outline' },
+  convert: { label: 'Transcoding', fill: 'bg-primary/10', badge: 'default' },
+  done: { label: 'Complete', fill: 'bg-success/10', badge: 'success' },
+  error: { label: 'Error', fill: 'bg-destructive/10', badge: 'destructive' }
 }
 
 interface VideoItemProps {
@@ -30,7 +30,7 @@ export default function VideoItem({ video, idx }: VideoItemProps): JSX.Element {
   return (
     <li className="relative overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
       <ProgressPrimitive.Root
-        aria-label={`${video.filename} 转码进度`}
+        aria-label={`${video.filename} transcoding progress`}
         value={video.progress}
         className="absolute inset-0"
       >
@@ -53,7 +53,7 @@ export default function VideoItem({ video, idx }: VideoItemProps): JSX.Element {
         <Button
           variant="ghost"
           size="icon-xs"
-          title="移除"
+          title="Remove"
           onClick={() => {
             removeVideo(idx)
           }}

@@ -59,7 +59,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
           }}
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="选择分辨率" />
+            <SelectValue placeholder="Select resolution" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -82,7 +82,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
         >
           <SelectTrigger className="w-full">
             <SelectValue>
-              {(value: number | null) => (value == null ? '选择帧数' : `${value} fps`)}
+              {(value: number | null) => (value == null ? 'Select frame rate' : `${value} fps`)}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -106,8 +106,8 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`删除 ${label(v)}`}
-                title="删除"
+                aria-label={`Delete ${label(v)}`}
+                title="Delete"
                 onClick={() => {
                   removeItem(type, idx)
                 }}
@@ -138,7 +138,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                title="清空"
+                title="Clear"
                 onClick={() => {
                   setNewItem('')
                 }}
@@ -148,7 +148,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
             </InputGroupAddon>
           )}
         </InputGroup>
-        <Button onClick={handleAdd}>添加</Button>
+        <Button onClick={handleAdd}>Add</Button>
       </div>
     </div>
   )

@@ -27,10 +27,10 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
   const shortcut = isMac ? `⌘${key}` : `Ctrl+${key}`
 
   return (
-    <header className="window-titlebar drag flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 select-none">
-      <div className="flex flex-1 items-center gap-2 whitespace-nowrap">
+    <header className="window-titlebar drag flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 select-none">
+      <div className="flex min-w-0 flex-1 items-center gap-1">
         {isMac ? (
-          <span className="flex size-6 items-center justify-center rounded-md bg-primary/30 text-primary-foreground">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/30 text-primary-foreground">
             <FilmSlateIcon aria-hidden="true" weight="bold" className="size-3.5" />
           </span>
         ) : (
@@ -38,9 +38,9 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
             variant="ghost"
             size="icon-xs"
             className="no-drag bg-primary/30 text-primary-foreground"
-            aria-label="应用菜单"
+            aria-label="Application menu"
             aria-haspopup="menu"
-            title="应用菜单"
+            title="Application menu"
             onClick={({ currentTarget }) => {
               const { left, bottom } = currentTarget.getBoundingClientRect()
               window.electronApi.showApplicationMenu(Math.round(left), Math.round(bottom))
@@ -49,10 +49,10 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
             <ListIcon aria-hidden="true" weight="bold" />
           </Button>
         )}
-        <span className="text-sm font-semibold">视频转码</span>
+        <span className="truncate text-xs font-semibold">Transcoder</span>
       </div>
 
-      <nav className="no-drag" aria-label="主导航">
+      <nav className="no-drag" aria-label="Main navigation">
         <ToggleGroup
           variant="outline"
           size="sm"
@@ -65,7 +65,11 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
           }}
         >
           {links.map((link) => (
-            <ToggleGroupItem key={link} value={link} className="aria-pressed:bg-accent">
+            <ToggleGroupItem
+              key={link}
+              value={link}
+              className="group-data-[spacing=0]/toggle-group:px-1.5 aria-pressed:bg-accent"
+            >
               {appCommands[link].label}
             </ToggleGroupItem>
           ))}
@@ -73,26 +77,26 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
       </nav>
 
       <Dialog.Trigger
-        render={<Button variant="ghost" size="icon-sm" />}
+        render={<Button variant="ghost" size="icon-xs" />}
         className="no-drag text-muted-foreground"
         aria-label={label}
         aria-keyshortcuts={`${isMac ? 'Meta' : 'Control'}+${key}`}
-        title={`${label}（${shortcut}）`}
+        title={`${label} (${shortcut})`}
       >
         <MagnifyingGlassIcon aria-hidden="true" weight="bold" />
       </Dialog.Trigger>
 
-      <div className="no-drag flex items-center gap-0.5 border-l border-border pl-2">
+      <div className="no-drag flex items-center gap-0.5 border-l border-border pl-1">
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           className="text-muted-foreground"
-          aria-label="最小化窗口"
-          title="最小化"
+          aria-label="Minimize window"
+          title="Minimize"
           onClick={() => {
             void window.electronApi.minimizeWindow().catch(() => {
-              feedback.message.error('无法最小化窗口', 'window-control')
+              feedback.message.error('Could not minimize the window', 'window-control')
             })
           }}
         >
@@ -101,13 +105,13 @@ export default function NavigationBar({ view, onNavigate }: NavigationBarProps):
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           className="text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
-          aria-label="关闭窗口"
-          title="关闭"
+          aria-label="Close window"
+          title="Close"
           onClick={() => {
             void window.electronApi.closeWindow().catch(() => {
-              feedback.message.error('无法关闭窗口', 'window-control')
+              feedback.message.error('Could not close the window', 'window-control')
             })
           }}
         >

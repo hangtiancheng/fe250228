@@ -90,17 +90,17 @@ export default {
     }),
     new FusesPlugin({
       version: FuseVersion.V1,
-      // 使得 ELECTRON_RUN_AS_NODE 环境变量失效, 否则攻击者可以将 app 可执行文件作为 Node 解释器跑任意 JS (living off the land 攻击)
+      // Disable ELECTRON_RUN_AS_NODE so the app binary cannot run as a Node.js interpreter.
       [FuseV1Options.RunAsNode]: false,
-      // 用 OS 级密钥加密磁盘上的 Cookie 数据库, 默认 Chromium 明文存储 Cookie
+      // Encrypt the on-disk cookie store with operating system keys.
       [FuseV1Options.EnableCookieEncryption]: true,
-      // 不再读取 NODE_OPTIONS 和 NODE_EXTRA_CA_CERTS, 防止通过环境变量注入 --loader/--require 等参数或者自定义 CA 证书劫持 Node 解释器
+      // Ignore NODE_OPTIONS and NODE_EXTRA_CA_CERTS from the environment.
       [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
-      // 忽略 --inspect, --inspect-brk 等调试参数, 同时 SIGUSR1 也不会启动主进程调试器
+      // Disable Node.js inspector arguments and the SIGUSR1 inspector trigger.
       [FuseV1Options.EnableNodeCliInspectArguments]: false,
-      // 加载 app.asar 时校验哈希, 防止 asar 被替换/修改
+      // Verify the app.asar integrity hash when loading the archive.
       [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
-      // 默认 Electron 按 app.asar -> app/ -> default_app.asar 顺序查找 app 代码, 开启后只从 app.asar 加载，防止放一个明文 app/ 目录替换
+      // Load application code exclusively from app.asar.
       [FuseV1Options.OnlyLoadAppFromAsar]: true
     })
   ]

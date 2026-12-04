@@ -32,7 +32,7 @@ export default function ConfirmDialog(): JSX.Element {
           {options?.content && <AlertDialogDescription>{options.content}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>取消</AlertDialogCancel>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             variant={options?.destructive ? 'destructive' : 'default'}
             onClick={() => {
@@ -40,7 +40,7 @@ export default function ConfirmDialog(): JSX.Element {
               close()
             }}
           >
-            {options?.confirmText ?? '确定'}
+            {options?.confirmText ?? 'Confirm'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

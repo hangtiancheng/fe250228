@@ -19,7 +19,7 @@ export default function ConvertSettings(): JSX.Element {
         setOutputDir(dir)
       }
     } catch {
-      feedback.message.error('无法打开目录选择器', 'select-dir')
+      feedback.message.error('Could not open the folder picker', 'select-dir')
     }
   }
 
@@ -27,28 +27,28 @@ export default function ConvertSettings(): JSX.Element {
     <div className="flex flex-col gap-3 p-3">
       <Card>
         <CardHeader>
-          <CardTitle>分辨率</CardTitle>
-          <CardDescription>选择或添加可用的分辨率</CardDescription>
+          <CardTitle>Resolution</CardTitle>
+          <CardDescription>Choose or add a resolution preset</CardDescription>
         </CardHeader>
         <CardContent>
-          <SettingsContent type="size" placeholder="格式: 1920x1080" />
+          <SettingsContent type="size" placeholder="Example: 1920x1080" />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>帧数</CardTitle>
-          <CardDescription>选择或添加可用的帧数</CardDescription>
+          <CardTitle>Frame Rate</CardTitle>
+          <CardDescription>Choose or add a frame rate preset</CardDescription>
         </CardHeader>
         <CardContent>
-          <SettingsContent type="frame" placeholder="格式: 60" />
+          <SettingsContent type="frame" placeholder="Example: 60" />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>输出目录</CardTitle>
-          <CardDescription>默认为 Downloads 目录</CardDescription>
+          <CardTitle>Output Folder</CardTitle>
+          <CardDescription>Defaults to the Downloads folder</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex gap-2">
@@ -56,7 +56,7 @@ export default function ConvertSettings(): JSX.Element {
               <InputGroupAddon align="inline-start">
                 <FolderIcon aria-hidden="true" />
               </InputGroupAddon>
-              <InputGroupInput disabled value={outputDir} placeholder="默认 Downloads 目录" />
+              <InputGroupInput disabled value={outputDir} placeholder="Downloads" />
             </InputGroup>
             <Button
               variant="outline"
@@ -65,7 +65,7 @@ export default function ConvertSettings(): JSX.Element {
               }}
             >
               <FolderOpenIcon aria-hidden="true" data-icon="inline-start" />
-              选择
+              Browse
             </Button>
           </div>
         </CardContent>
