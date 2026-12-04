@@ -1,17 +1,40 @@
+import type { VideoFile } from '@shared/types'
+
 import { feedback } from '../feedback'
 import { useVideoStore } from '../store/use-video-store'
-import type { VideoItem } from '../types'
 
 import { useConvertStore } from './use-convert'
 
-export function addVideo(video: VideoItem): void {
+let isSelectingVideos = false
+
+export function addVideo(video: VideoFile): void {
   const { videoList, setVideoList } = useVideoStore.getState()
   if (videoList.some((v) => v.filepath === video.filepath)) {
     feedback.message.error('视频重复', 'add-video')
     return
   }
-  setVideoList([...videoList, video])
+  setVideoList([...videoList, { ...video, progress: 0, state: 'pending' }])
   feedback.message.success('添加视频成功', 'add-video')
+}
+
+export async function openVideos(): Promise<boolean> {
+  if (isSelectingVideos) {
+    return false
+  }
+
+  isSelectingVideos = true
+  try {
+    const videos = await window.electronApi.selectVideos()
+    for (const video of videos) {
+      addVideo(video)
+    }
+    return videos.length > 0
+  } catch {
+    feedback.message.error('无法打开视频选择器', 'add-video')
+    return false
+  } finally {
+    isSelectingVideos = false
+  }
 }
 
 export function removeVideo(idx: number): void {

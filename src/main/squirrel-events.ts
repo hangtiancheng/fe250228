@@ -3,6 +3,8 @@ import { basename, dirname, resolve } from 'node:path'
 
 import { app } from 'electron'
 
+import { logger } from './logger'
+
 export function handleSquirrelEvent(): boolean {
   if (process.platform !== 'win32' || !app.isPackaged) {
     return false
@@ -29,9 +31,9 @@ export function handleSquirrelEvent(): boolean {
     updateExe,
     [shortcutCommand, basename(process.execPath)],
     { windowsHide: true, timeout: 10_000 },
-    (error) => {
-      if (error) {
-        console.error('Squirrel.Windows shortcut operation failed', error)
+    (err) => {
+      if (err) {
+        logger.error({ err, shortcutCommand }, 'Squirrel.Windows shortcut operation failed')
       }
       app.quit()
     }

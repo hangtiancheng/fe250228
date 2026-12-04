@@ -1,9 +1,9 @@
+import type { ErrorReplyVal } from '@shared/types'
 import { create } from 'zustand'
 
 import { feedback } from '../feedback'
 import { useSettingsStore } from '../store/use-settings-store'
 import { useVideoStore } from '../store/use-video-store'
-import type { ErrorReplyVal } from '../types'
 
 interface ConvertStore {
   isConverting: boolean

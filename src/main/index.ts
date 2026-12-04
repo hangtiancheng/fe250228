@@ -8,7 +8,9 @@ import { join } from 'node:path'
 
 import { app, shell, BrowserWindow } from 'electron'
 
+import { installApplicationMenu, setApplicationCommandsEnabled } from './application-menu'
 import './ipc-handlers'
+import { logger } from './logger'
 import { handleSquirrelEvent } from './squirrel-events'
 
 const isDevelopment = !app.isPackaged
@@ -17,11 +19,22 @@ function watchWindowShortcuts(window: BrowserWindow): void {
   const { webContents } = window
 
   webContents.on('before-input-event', (event, input) => {
-    if (input.type !== 'keyDown') {
+    if (input.type !== 'keyDown' || input.isComposing) {
       return
     }
 
-    if (isDevelopment && input.code === 'F12') {
+    if (
+      isDevelopment &&
+      input.code === 'F12' &&
+      !input.control &&
+      !input.meta &&
+      !input.alt &&
+      !input.shift
+    ) {
+      event.preventDefault()
+      if (input.isAutoRepeat) {
+        return
+      }
       if (webContents.isDevToolsOpened()) {
         webContents.closeDevTools()
       } else {
@@ -75,6 +88,7 @@ function createWindow(): void {
   })
   // once: 只侦听 1 次
   mainWindow.once('ready-to-show', () => {
+    setApplicationCommandsEnabled(true)
     mainWindow.show()
   })
   mainWindow.webContents.on('will-navigate', (event) => {
@@ -84,8 +98,8 @@ function createWindow(): void {
   })
   mainWindow.webContents.setWindowOpenHandler((details) => {
     if (/^https?:\/\//iu.test(details.url)) {
-      void shell.openExternal(details.url).catch((error: unknown) => {
-        console.error('Could not open an external link', error)
+      void shell.openExternal(details.url).catch((err: unknown) => {
+        logger.error({ err }, 'Could not open an external link')
       })
     }
     return { action: 'deny' }
@@ -108,6 +122,7 @@ if (!handleSquirrelEvent()) {
     app.on('browser-window-created', (_, window) => {
       watchWindowShortcuts(window)
     })
+    installApplicationMenu(isDevelopment)
     createWindow()
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
@@ -118,6 +133,7 @@ if (!handleSquirrelEvent()) {
 }
 
 app.on('window-all-closed', () => {
+  setApplicationCommandsEnabled(false)
   if (process.platform !== 'darwin') {
     app.quit()
   }

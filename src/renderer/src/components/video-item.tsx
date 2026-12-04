@@ -1,9 +1,9 @@
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { XIcon } from '@phosphor-icons/react'
+import type { VideoItem, VideoState } from '@shared/types'
 import type { JSX } from 'react'
 
 import { removeVideo } from '../hooks/use-video'
-import type { VideoItem, VideoState } from '../types'
 
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'

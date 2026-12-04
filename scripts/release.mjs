@@ -6,6 +6,19 @@ import { dirname, resolve } from 'node:path'
 import { loadEnvFile } from 'node:process'
 import { fileURLToPath } from 'node:url'
 
+import pino from 'pino'
+import pretty from 'pino-pretty'
+
+const logger = pino(
+  pretty({
+    destination: 2,
+    sync: true,
+    colorize: process.stderr.isTTY ?? false,
+    translateTime: 'SYS:standard',
+    ignore: 'pid,hostname'
+  })
+)
+
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
 const manifestPath = require.resolve('@electron-forge/cli/package.json')
@@ -19,7 +32,7 @@ const [target, ...extraArgs] = process.argv.slice(2)
 const platform = platforms.get(target)
 
 if (extraArgs.length || (target && platform !== process.platform)) {
-  console.error('Usage: pnpm release [win|mac|linux]. Run each release on its target OS.')
+  logger.error('Usage: pnpm release [win|mac|linux]. Run each release on its target OS.')
   process.exit(1)
 }
 
@@ -32,7 +45,7 @@ if (target) {
     }
   }
   if (!process.env.GITHUB_TOKEN && !process.env.GH_TOKEN) {
-    console.error('Set GITHUB_TOKEN or GH_TOKEN to publish to GitHub Releases.')
+    logger.error('Set GITHUB_TOKEN or GH_TOKEN to publish to GitHub Releases.')
     process.exit(1)
   }
 }

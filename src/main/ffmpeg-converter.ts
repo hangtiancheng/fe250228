@@ -5,12 +5,13 @@ import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 
+import type { ConvertSettings, ErrorReplyVal, IpcChannel, VideoItem } from '@shared/types'
 import type { IpcMainInvokeEvent } from 'electron'
 import { app, BrowserWindow } from 'electron'
 
 import type { FfmpegTool } from './ffmpeg-paths.mts'
 import { ffmpegBinaryName, ffmpegCachePath } from './ffmpeg-paths.mts'
-import type { ConvertSettings, IpcChannel, VideoItem } from './types'
+import { logger } from './logger'
 
 const execFileAsync = promisify(execFile)
 
@@ -23,6 +24,48 @@ function binaryPath(tool: FfmpegTool) {
     throw new Error(`Missing bundled executable: ${executable}`)
   }
   return executable
+}
+
+export async function filterVideoPaths(filePaths: string[]): Promise<string[]> {
+  const ffprobe = binaryPath('ffprobe')
+  const videoPaths: string[] = []
+
+  for (const filepath of filePaths) {
+    try {
+      const { stdout } = await execFileAsync(
+        ffprobe,
+        [
+          '-v',
+          'error',
+          '-protocol_whitelist',
+          'file',
+          // Uppercase V excludes attached pictures and cover art.
+          '-select_streams',
+          'V:0',
+          '-show_entries',
+          'stream=codec_type:format=format_name:format_tags=major_brand',
+          '-of',
+          'default=noprint_wrappers=1',
+          '-i',
+          filepath
+        ],
+        { timeout: 15_000, windowsHide: true, killSignal: 'SIGKILL' }
+      )
+      const entries = stdout.split(/\r?\n/)
+      const isImage = entries.some(
+        (entry) =>
+          /^format_name=(?:apng|gif|ico|image2(?:pipe)?|jpegxl_anim|\w+_pipe)$/.test(entry) ||
+          /^TAG:major_brand=(?:avif|avis|heic|heix|hevc|hevx|mif1|msf1)$/.test(entry)
+      )
+      if (!isImage && entries.includes('codec_type=video')) {
+        videoPaths.push(filepath)
+      }
+    } catch {
+      // A failed probe should not discard other files in the selection.
+    }
+  }
+
+  return videoPaths
 }
 
 export default class FfmpegConverter {
@@ -134,7 +177,7 @@ export default class FfmpegConverter {
       this.window?.webContents.send('main:publish' satisfies IpcChannel, 'error', {
         code: 0x0,
         detail: app.getPath('downloads')
-      })
+      } satisfies ErrorReplyVal)
       return
     }
 
@@ -156,19 +199,19 @@ export default class FfmpegConverter {
       outputPath = path.join(outputDir, `${name}-${size}-${frame}-${Date.now()}.mp4`)
       await this.transcode(ffmpeg, outputPath, `scale=${dimensions.join(':')}`, duration, signal)
       signal.throwIfAborted()
-    } catch (error) {
+    } catch (err) {
       if (!signal.aborted) {
-        console.error('Video conversion failed:', error)
+        logger.error({ err }, 'Video conversion failed')
       }
       if (outputPath) {
-        await rm(outputPath, { force: true }).catch((error: unknown) => {
-          console.error('Could not remove incomplete output:', error)
+        await rm(outputPath, { force: true }).catch((err: unknown) => {
+          logger.error({ err }, 'Could not remove incomplete output')
         })
       }
       if (!this.window?.isDestroyed()) {
         this.window?.webContents.send('main:publish' satisfies IpcChannel, 'error', {
           code: 0x1
-        })
+        } satisfies ErrorReplyVal)
       }
       return
     } finally {

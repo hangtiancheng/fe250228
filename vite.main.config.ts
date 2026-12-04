@@ -7,6 +7,7 @@ export default defineConfig(({ command }) => ({
   build: {
     sourcemap: command === 'serve',
     rolldownOptions: {
+      external: ['pino'],
       output: { entryFileNames: 'main.cjs' }
     }
   }

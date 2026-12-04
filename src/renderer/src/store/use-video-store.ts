@@ -1,6 +1,5 @@
+import type { VideoItem, VideoState } from '@shared/types'
 import { create } from 'zustand'
-
-import type { VideoItem, VideoState } from '../types'
 
 interface VideoStore {
   videoList: VideoItem[]

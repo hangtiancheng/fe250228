@@ -6,9 +6,12 @@ export interface ConvertSettings {
   outputDir?: string
 }
 
-export interface VideoItem {
+export interface VideoFile {
   filename: string
   filepath: string
+}
+
+export interface VideoItem extends VideoFile {
   progress: number
   state: VideoState
 }
@@ -18,7 +21,15 @@ export interface ErrorReplyVal {
   detail?: string
 }
 
-export type IpcChannel = 'window:control' | 'convert' | 'select:dir' | 'main:publish' | 'stop'
+export type IpcChannel =
+  | 'app:command'
+  | 'app:menu'
+  | 'window:control'
+  | 'convert'
+  | 'select:dir'
+  | 'select:videos'
+  | 'main:publish'
+  | 'stop'
 
 export enum WindowAction {
   Minimize = 'minimize',
