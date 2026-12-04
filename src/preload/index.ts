@@ -1,6 +1,6 @@
 import type { AppCommand } from '@shared/app-commands'
-import type { ConvertSettings, IpcChannel, VideoFile, VideoItem, VideoState } from '@shared/types'
-import { WindowAction } from '@shared/types'
+import type { ConvertSettings, VideoFile, VideoItem, VideoState } from '@shared/types'
+import { ipcChannels, WindowAction } from '@shared/types'
 import type { IpcRendererEvent } from 'electron'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
@@ -18,34 +18,33 @@ const API_KEY = 'electronApi'
 const electronApi = {
   isMac: process.platform === 'darwin',
   showApplicationMenu: (x: number, y: number): void => {
-    ipcRenderer.send('app:menu' satisfies IpcChannel, x, y)
+    ipcRenderer.send(ipcChannels.showAppMenu, x, y)
   },
   subscribeAppCommand: (callback: (command: AppCommand) => void): (() => void) => {
-    const channel = 'app:command' satisfies IpcChannel
     const listener = (_event: IpcRendererEvent, command: AppCommand): void => {
       callback(command)
     }
-    ipcRenderer.on(channel, listener)
+    ipcRenderer.on(ipcChannels.appCommand, listener)
     return () => {
-      ipcRenderer.removeListener(channel, listener)
+      ipcRenderer.removeListener(ipcChannels.appCommand, listener)
     }
   },
   minimizeWindow: async (): Promise<void> => {
-    await ipcRenderer.invoke('window:control' satisfies IpcChannel, WindowAction.Minimize)
+    await ipcRenderer.invoke(ipcChannels.controlWindow, WindowAction.Minimize)
   },
   closeWindow: async (): Promise<void> => {
-    await ipcRenderer.invoke('window:control' satisfies IpcChannel, WindowAction.Close)
+    await ipcRenderer.invoke(ipcChannels.controlWindow, WindowAction.Close)
   },
   convert: async (videoItem: VideoItem, settings: ConvertSettings): Promise<void> => {
-    await ipcRenderer.invoke('convert' satisfies IpcChannel, videoItem, settings)
+    await ipcRenderer.invoke(ipcChannels.startConversion, videoItem, settings)
   },
 
   selectDir: async (): Promise<string> => {
-    const dir: unknown = await ipcRenderer.invoke('select:dir' satisfies IpcChannel)
+    const dir: unknown = await ipcRenderer.invoke(ipcChannels.selectDirectory)
     return typeof dir === 'string' ? dir : ''
   },
   selectVideos: async (): Promise<VideoFile[]> => {
-    const videos: unknown = await ipcRenderer.invoke('select:videos' satisfies IpcChannel)
+    const videos: unknown = await ipcRenderer.invoke(ipcChannels.selectVideos)
     if (!Array.isArray(videos)) {
       return []
     }
@@ -64,7 +63,7 @@ const electronApi = {
   },
   subscribeMain: (callback: (type_: VideoState, replyVal_?: unknown) => void): void => {
     ipcRenderer.on(
-      'main:publish' satisfies IpcChannel,
+      ipcChannels.conversionStatus,
       (_event: IpcRendererEvent, type: VideoState, replyVal?: unknown) => {
         callback(type, replyVal)
       }
@@ -72,7 +71,7 @@ const electronApi = {
   },
 
   stop() {
-    ipcRenderer.send('stop' satisfies IpcChannel)
+    ipcRenderer.send(ipcChannels.stopConversion)
   }
 } satisfies Window[typeof API_KEY]
 

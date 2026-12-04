@@ -21,15 +21,18 @@ export interface ErrorReplyVal {
   detail?: string
 }
 
-export type IpcChannel =
-  | 'app:command'
-  | 'app:menu'
-  | 'window:control'
-  | 'convert'
-  | 'select:dir'
-  | 'select:videos'
-  | 'main:publish'
-  | 'stop'
+export const ipcChannels = {
+  appCommand: 'app:command',
+  showAppMenu: 'app:show-menu',
+  controlWindow: 'window:control',
+  selectDirectory: 'dialog:select-directory',
+  selectVideos: 'dialog:select-videos',
+  startConversion: 'conversion:start',
+  stopConversion: 'conversion:stop',
+  conversionStatus: 'conversion:status'
+} as const
+
+export type IpcChannel = (typeof ipcChannels)[keyof typeof ipcChannels]
 
 export enum WindowAction {
   Minimize = 'minimize',

@@ -1,7 +1,7 @@
 import { basename } from 'node:path'
 
-import type { ConvertSettings, IpcChannel, VideoFile, VideoItem } from '@shared/types'
-import { WindowAction } from '@shared/types'
+import type { ConvertSettings, VideoFile, VideoItem } from '@shared/types'
+import { ipcChannels, WindowAction } from '@shared/types'
 import type { IpcMainEvent, IpcMainInvokeEvent } from 'electron'
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 
@@ -14,7 +14,7 @@ let ffmpegConverter: FfmpegConverter | undefined = undefined
 // ipcMain.handle: ipcRenderer.invoke -> ipcMain.handle, 请求/响应
 // ipcMain.on: ipcRenderer.send -> ipcMain.on, 单向通知, 不等待结果
 ipcMain.handle(
-  'window:control' satisfies IpcChannel,
+  ipcChannels.controlWindow,
   (event: IpcMainInvokeEvent, action: WindowAction): void => {
     if (event.senderFrame !== event.sender.mainFrame) {
       return
@@ -37,7 +37,7 @@ ipcMain.handle(
 )
 
 ipcMain.handle(
-  'convert' satisfies IpcChannel,
+  ipcChannels.startConversion,
   async (
     event: IpcMainInvokeEvent,
     videoItem: VideoItem,
@@ -48,11 +48,11 @@ ipcMain.handle(
   }
 )
 
-ipcMain.handle('select:dir' satisfies IpcChannel, async (): Promise<string> => {
+ipcMain.handle(ipcChannels.selectDirectory, async (): Promise<string> => {
   return selectDir()
 })
 
-ipcMain.handle('select:videos' satisfies IpcChannel, async (event): Promise<VideoFile[]> => {
+ipcMain.handle(ipcChannels.selectVideos, async (event): Promise<VideoFile[]> => {
   const window = BrowserWindow.fromWebContents(event.sender)
   if (!window || event.senderFrame !== event.sender.mainFrame) {
     return []
@@ -91,7 +91,7 @@ ipcMain.handle('select:videos' satisfies IpcChannel, async (event): Promise<Vide
   return videoPaths.map((filepath) => ({ filename: basename(filepath), filepath }))
 })
 
-ipcMain.on('stop' satisfies IpcChannel, (event: IpcMainEvent) => {
+ipcMain.on(ipcChannels.stopConversion, (event: IpcMainEvent) => {
   logger.debug({ webContentsId: event.sender.id }, 'Stop conversion requested')
   ffmpegConverter?.stop()
 })

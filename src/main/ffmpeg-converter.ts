@@ -5,7 +5,8 @@ import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 
-import type { ConvertSettings, ErrorReplyVal, IpcChannel, VideoItem } from '@shared/types'
+import type { ConvertSettings, ErrorReplyVal, VideoItem } from '@shared/types'
+import { ipcChannels } from '@shared/types'
 import type { IpcMainInvokeEvent } from 'electron'
 import { app, BrowserWindow } from 'electron'
 
@@ -149,7 +150,7 @@ export default class FfmpegConverter {
       const seconds = Number(line.slice('out_time_us='.length)) / 1_000_000
       if (Number.isFinite(seconds) && !this.window?.isDestroyed()) {
         const percent = Math.max(0, Math.min(100, (seconds / duration) * 100))
-        this.window?.webContents.send('main:publish' satisfies IpcChannel, 'convert', percent)
+        this.window?.webContents.send(ipcChannels.conversionStatus, 'convert', percent)
       }
     })
 
@@ -174,7 +175,7 @@ export default class FfmpegConverter {
   async convert() {
     const { size, frame, outputDir } = this.settings
     if (!outputDir || !existsSync(outputDir)) {
-      this.window?.webContents.send('main:publish' satisfies IpcChannel, 'error', {
+      this.window?.webContents.send(ipcChannels.conversionStatus, 'error', {
         code: 0x0,
         detail: app.getPath('downloads')
       } satisfies ErrorReplyVal)
@@ -209,7 +210,7 @@ export default class FfmpegConverter {
         })
       }
       if (!this.window?.isDestroyed()) {
-        this.window?.webContents.send('main:publish' satisfies IpcChannel, 'error', {
+        this.window?.webContents.send(ipcChannels.conversionStatus, 'error', {
           code: 0x1
         } satisfies ErrorReplyVal)
       }
@@ -219,11 +220,7 @@ export default class FfmpegConverter {
     }
 
     if (!this.window?.isDestroyed()) {
-      this.window?.webContents.send(
-        'main:publish' satisfies IpcChannel,
-        'done',
-        this.videoItem.filepath
-      )
+      this.window?.webContents.send(ipcChannels.conversionStatus, 'done', this.videoItem.filepath)
     }
   }
 

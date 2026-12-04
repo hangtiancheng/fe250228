@@ -1,6 +1,6 @@
 import type { AppCommand } from '@shared/app-commands'
 import { appCommands } from '@shared/app-commands'
-import type { IpcChannel } from '@shared/types'
+import { ipcChannels } from '@shared/types'
 import type { MenuItemConstructorOptions } from 'electron'
 import { app, BrowserWindow, ipcMain, Menu, shell } from 'electron'
 
@@ -27,7 +27,7 @@ function commandItem(command: AppCommand): MenuItemConstructorOptions {
       if (!window.isFocused()) {
         window.show()
       }
-      window.webContents.send('app:command' satisfies IpcChannel, command)
+      window.webContents.send(ipcChannels.appCommand, command)
     }
   }
 }
@@ -155,7 +155,7 @@ export function setApplicationCommandsEnabled(enabled: boolean): void {
   }
 }
 
-ipcMain.on('app:menu' satisfies IpcChannel, (event, x: number, y: number) => {
+ipcMain.on(ipcChannels.showAppMenu, (event, x: number, y: number) => {
   const window = BrowserWindow.fromWebContents(event.sender)
   if (
     isMac ||

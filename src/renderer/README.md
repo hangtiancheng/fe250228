@@ -66,6 +66,9 @@ world 1004 和 Main World 主世界 (id = 0)、Isolated World 隔离世界 (id =
 ## 5. 一次完整调用
 
 ```text
-页面 JS (world 0)            preload 脚本 (world 999)               主进程
-window.electronApi.convert(...)  ->  ipcRenderer.invoke('convert')  ->  ipcMain.handle(...)
+页面 JS (world 0)            window.electronApi.convert(...)
+  ↓
+preload 脚本 (world 999)      ipcRenderer.invoke(ipcChannels.startConversion, ...)
+  ↓
+主进程                       ipcMain.handle(ipcChannels.startConversion, ...)
 ```
