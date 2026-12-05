@@ -1,7 +1,7 @@
 import type { AppCommand } from '@shared/app-commands'
 import { appCommands } from '@shared/app-commands'
 import { ipcChannels } from '@shared/types'
-import type { MenuItemConstructorOptions } from 'electron'
+import type { BaseWindow, MenuItemConstructorOptions } from 'electron'
 import { app, BrowserWindow, ipcMain, Menu, shell } from 'electron'
 
 import { homepage } from '../../package.json'
@@ -10,15 +10,18 @@ import { logger } from './logger'
 
 const isMac = process.platform === 'darwin'
 
+function getTargetWindow(focusedWindow: BaseWindow | undefined): BrowserWindow | undefined {
+  return focusedWindow instanceof BrowserWindow ? focusedWindow : BrowserWindow.getAllWindows()[0]
+}
+
 const alwaysOnTopMenuItem = {
   id: 'alwaysOnTop',
   label: 'Always on Top',
   type: 'checkbox',
   enabled: false,
   click: (item, focusedWindow) => {
-    const window =
-      focusedWindow instanceof BrowserWindow ? focusedWindow : BrowserWindow.getAllWindows()[0]
-    window?.setAlwaysOnTop(item.checked)
+    const targetWindow = getTargetWindow(focusedWindow)
+    targetWindow?.setAlwaysOnTop(item.checked)
   }
 } satisfies MenuItemConstructorOptions
 
@@ -31,15 +34,14 @@ function commandItem(command: AppCommand): MenuItemConstructorOptions {
     accelerator: 'key' in definition ? `CommandOrControl+${definition.key}` : undefined,
     enabled: false,
     click: (_item, focusedWindow) => {
-      const window =
-        focusedWindow instanceof BrowserWindow ? focusedWindow : BrowserWindow.getAllWindows()[0]
-      if (!window || window.webContents.isLoadingMainFrame()) {
+      const targetWindow = getTargetWindow(focusedWindow)
+      if (!targetWindow || targetWindow.webContents.isLoadingMainFrame()) {
         return
       }
-      if (!window.isFocused()) {
-        window.show()
+      if (!targetWindow.isFocused()) {
+        targetWindow.show()
       }
-      window.webContents.send(ipcChannels.appCommand, command)
+      targetWindow.webContents.send(ipcChannels.appCommand, command)
     }
   }
 }
@@ -160,8 +162,12 @@ export function installApplicationMenu(isDevelopment: boolean): void {
 
 export function setApplicationCommandsEnabled(enabled: boolean): void {
   const menu = Menu.getApplicationMenu()
+  if (!menu) {
+    return
+  }
+
   for (const command of Object.keys(appCommands)) {
-    const item = menu?.getMenuItemById(command)
+    const item = menu.getMenuItemById(command)
     if (item) {
       item.enabled = enabled
     }
