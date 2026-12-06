@@ -6,7 +6,6 @@ import type { JSX } from 'react'
 import type { PaletteCommand } from './components/command-palette'
 import CommandPalette from './components/command-palette'
 import ConfirmDialog from './components/confirm-dialog'
-import CopyrightInfo from './components/copyright-info'
 import NavigationBar from './components/navigation-bar'
 import { startConvert, stopConvert, subscribeMainOnce } from './hooks/use-convert'
 import { openVideos, removeAll, resetAll } from './hooks/use-video'
@@ -64,7 +63,6 @@ export default function App(): JSX.Element {
           <main className="min-h-0 flex-1 overflow-y-auto">
             {view === 'home' ? <ConvertHome /> : <ConvertSettings />}
           </main>
-          <CopyrightInfo />
         </div>
         <CommandPalette open={paletteOpen} onExecute={runCommand} />
       </Dialog.Root>
