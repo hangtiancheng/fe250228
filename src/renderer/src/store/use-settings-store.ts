@@ -1,18 +1,23 @@
-import { create } from 'zustand'
+import { create } from "zustand";
 
-import { defaultFrame, defaultFrameOptions, defaultSize, defaultSizeOptions } from '../constants'
+import {
+  defaultFrame,
+  defaultFrameOptions,
+  defaultSize,
+  defaultSizeOptions,
+} from "../constants";
 
 interface SettingsStore {
-  sizeOptions: string[]
-  size: string
-  frameOptions: number[]
-  frame: number
-  outputDir: string
-  setSize: (size: string) => void
-  setFrame: (frame: number) => void
-  setOutputDir: (outputDir: string) => void
-  setSizeOptions: (sizeOptions: string[]) => void
-  setFrameOptions: (frameOptions: number[]) => void
+  sizeOptions: string[];
+  size: string;
+  frameOptions: number[];
+  frame: number;
+  outputDir: string;
+  setSize: (size: string) => void;
+  setFrame: (frame: number) => void;
+  setOutputDir: (outputDir: string) => void;
+  setSizeOptions: (sizeOptions: string[]) => void;
+  setFrameOptions: (frameOptions: number[]) => void;
 }
 
 export const useSettingsStore = create<SettingsStore>()((set) => ({
@@ -20,20 +25,20 @@ export const useSettingsStore = create<SettingsStore>()((set) => ({
   size: defaultSize,
   frameOptions: [...defaultFrameOptions],
   frame: defaultFrame,
-  outputDir: '',
+  outputDir: "",
   setSize: (size) => {
-    set({ size })
+    set({ size });
   },
   setFrame: (frame) => {
-    set({ frame })
+    set({ frame });
   },
   setOutputDir: (outputDir) => {
-    set({ outputDir })
+    set({ outputDir });
   },
   setSizeOptions: (sizeOptions) => {
-    set({ sizeOptions })
+    set({ sizeOptions });
   },
   setFrameOptions: (frameOptions) => {
-    set({ frameOptions })
-  }
-}))
+    set({ frameOptions });
+  },
+}));

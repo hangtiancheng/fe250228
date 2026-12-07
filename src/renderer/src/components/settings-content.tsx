@@ -1,51 +1,59 @@
-import { XIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
-import type { JSX } from 'react'
+import { XIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import type { JSX } from "react";
 
-import { defaultFrameIdx, defaultSizeIdx } from '../constants'
-import { addFrame, addSize, removeItem } from '../hooks/use-settings'
-import { useSettingsStore } from '../store/use-settings-store'
+import { defaultFrameIdx, defaultSizeIdx } from "../constants";
+import { addFrame, addSize, removeItem } from "../hooks/use-settings";
+import { useSettingsStore } from "../store/use-settings-store";
 
-import { Badge } from './ui/badge'
-import { Button } from './ui/button'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './ui/input-group'
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "./ui/input-group";
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectTrigger,
-  SelectValue
-} from './ui/select'
+  SelectValue,
+} from "./ui/select";
 
 interface SettingsContentProps {
-  type: 'size' | 'frame'
-  placeholder: string
+  type: "size" | "frame";
+  placeholder: string;
 }
 
-export default function SettingsContent({ type, placeholder }: SettingsContentProps): JSX.Element {
-  const [newItem, setNewItem] = useState('')
-  const size = useSettingsStore((s) => s.size)
-  const frame = useSettingsStore((s) => s.frame)
-  const sizeOptions = useSettingsStore((s) => s.sizeOptions)
-  const frameOptions = useSettingsStore((s) => s.frameOptions)
-  const setSize = useSettingsStore((s) => s.setSize)
-  const setFrame = useSettingsStore((s) => s.setFrame)
+export default function SettingsContent({
+  type,
+  placeholder,
+}: SettingsContentProps): JSX.Element {
+  const [newItem, setNewItem] = useState("");
+  const size = useSettingsStore((s) => s.size);
+  const frame = useSettingsStore((s) => s.frame);
+  const sizeOptions = useSettingsStore((s) => s.sizeOptions);
+  const frameOptions = useSettingsStore((s) => s.frameOptions);
+  const setSize = useSettingsStore((s) => s.setSize);
+  const setFrame = useSettingsStore((s) => s.setFrame);
 
-  const isSize = type === 'size'
-  const options: (string | number)[] = isSize ? sizeOptions : frameOptions
-  const current = isSize ? size : frame
-  const defaultIdx = isSize ? defaultSizeIdx : defaultFrameIdx
-  const label = (v: string | number): string => (isSize ? `${v}` : `${v} fps`)
+  const isSize = type === "size";
+  const options: (string | number)[] = isSize ? sizeOptions : frameOptions;
+  const current = isSize ? size : frame;
+  const defaultIdx = isSize ? defaultSizeIdx : defaultFrameIdx;
+  const label = (v: string | number): string => (isSize ? `${v}` : `${v} fps`);
 
   const handleAdd = (): void => {
     if (isSize) {
-      addSize(newItem)
+      addSize(newItem);
     } else {
-      addFrame(newItem)
+      addFrame(newItem);
     }
-    setNewItem('')
-  }
+    setNewItem("");
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -54,7 +62,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
           value={size}
           onValueChange={(v) => {
             if (v != null) {
-              setSize(v)
+              setSize(v);
             }
           }}
         >
@@ -76,13 +84,15 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
           value={frame}
           onValueChange={(v) => {
             if (v != null) {
-              setFrame(v)
+              setFrame(v);
             }
           }}
         >
           <SelectTrigger className="w-full">
             <SelectValue>
-              {(value: number | null) => (value == null ? 'Select frame rate' : `${value} fps`)}
+              {(value: number | null) =>
+                value == null ? "Select frame rate" : `${value} fps`
+              }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -99,7 +109,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
 
       <div className="flex flex-wrap gap-1.5">
         {options.map((v, idx) => (
-          <Badge key={v} variant={current === v ? 'default' : 'secondary'}>
+          <Badge key={v} variant={current === v ? "default" : "secondary"}>
             {label(v)}
             {idx > defaultIdx && (
               <Button
@@ -109,7 +119,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
                 aria-label={`Delete ${label(v)}`}
                 title="Delete"
                 onClick={() => {
-                  removeItem(type, idx)
+                  removeItem(type, idx);
                 }}
                 className="-mr-1 size-4 cursor-pointer rounded-full text-inherit opacity-60 hover:bg-transparent hover:text-inherit hover:opacity-100 focus-visible:opacity-100"
               >
@@ -125,11 +135,11 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
           <InputGroupInput
             value={newItem}
             onChange={(e) => {
-              setNewItem(e.target.value)
+              setNewItem(e.target.value);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleAdd()
+              if (e.key === "Enter") {
+                handleAdd();
               }
             }}
             placeholder={placeholder}
@@ -140,7 +150,7 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
                 size="icon-xs"
                 title="Clear"
                 onClick={() => {
-                  setNewItem('')
+                  setNewItem("");
                 }}
               >
                 <XIcon aria-hidden="true" />
@@ -151,5 +161,5 @@ export default function SettingsContent({ type, placeholder }: SettingsContentPr
         <Button onClick={handleAdd}>Add</Button>
       </div>
     </div>
-  )
+  );
 }

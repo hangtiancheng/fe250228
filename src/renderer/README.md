@@ -25,15 +25,15 @@ Use world IDs of 1000 or greater for custom worlds. They share the renderer proc
 A custom world can run plugin code with a limited API exposed specifically to that world. It has access to the APIs explicitly exposed to it through `contextBridge.exposeInIsolatedWorld`.
 
 ```ts
-webFrame.setIsolatedWorldInfo(1004, { name: 'Plugin' })
+webFrame.setIsolatedWorldInfo(1004, { name: "Plugin" });
 
-contextBridge.exposeInIsolatedWorld(1004, 'pluginApi', {
-  ping: () => 'pong'
-})
+contextBridge.exposeInIsolatedWorld(1004, "pluginApi", {
+  ping: () => "pong",
+});
 
 await webFrame.executeJavaScriptInIsolatedWorld(1004, [
-  { code: 'console.log(window.pluginApi.ping())' }
-])
+  { code: "console.log(window.pluginApi.ping())" },
+]);
 ```
 
 `webFrame.setIsolatedWorldInfo` also accepts a `securityOrigin` and a `csp` to configure the world's origin and Content Security Policy.

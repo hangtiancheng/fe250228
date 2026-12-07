@@ -1,9 +1,9 @@
-import type { JSX } from 'react'
+import type { JSX } from "react";
 
-import BasicSettings from '../components/basic-settings'
-import CeilButtons from '../components/ceil-buttons'
-import FloorButtons from '../components/floor-buttons'
-import VideoList from '../components/video-list'
+import BasicSettings from "../components/basic-settings";
+import CeilButtons from "../components/ceil-buttons";
+import FloorButtons from "../components/floor-buttons";
+import VideoList from "../components/video-list";
 
 export default function ConvertHome(): JSX.Element {
   return (
@@ -13,5 +13,5 @@ export default function ConvertHome(): JSX.Element {
       <FloorButtons />
       <VideoList />
     </div>
-  )
+  );
 }

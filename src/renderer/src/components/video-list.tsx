@@ -1,13 +1,19 @@
-import { FilmStripIcon } from '@phosphor-icons/react'
-import type { JSX } from 'react'
+import { FilmStripIcon } from "@phosphor-icons/react";
+import type { JSX } from "react";
 
-import { useVideoStore } from '../store/use-video-store'
+import { useVideoStore } from "../store/use-video-store";
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './ui/empty'
-import VideoItem from './video-item'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "./ui/empty";
+import VideoItem from "./video-item";
 
 export default function VideoList(): JSX.Element {
-  const videoList = useVideoStore((s) => s.videoList)
+  const videoList = useVideoStore((s) => s.videoList);
 
   if (videoList.length === 0) {
     return (
@@ -17,10 +23,12 @@ export default function VideoList(): JSX.Element {
             <FilmStripIcon aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>No videos yet</EmptyTitle>
-          <EmptyDescription>Use the add button above or drop video files onto it.</EmptyDescription>
+          <EmptyDescription>
+            Use the add button above or drop video files onto it.
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
-    )
+    );
   }
 
   return (
@@ -29,5 +37,5 @@ export default function VideoList(): JSX.Element {
         <VideoItem key={video.filepath} video={video} idx={idx} />
       ))}
     </ul>
-  )
+  );
 }

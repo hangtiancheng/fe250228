@@ -1,5 +1,9 @@
 {
-  "include": ["./src/preload/*.d.ts", "./src/renderer/src/**/*", "./src/shared/**/*"],
+  "include": [
+    "./src/preload/*.d.ts",
+    "./src/renderer/src/**/*",
+    "./src/shared/**/*"
+  ],
   "compilerOptions": {
     "target": "esnext",
     "module": "esnext",

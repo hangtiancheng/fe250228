@@ -1,27 +1,37 @@
-import { FolderIcon, FolderOpenIcon } from '@phosphor-icons/react'
-import type { JSX } from 'react'
+import { FolderIcon, FolderOpenIcon } from "@phosphor-icons/react";
+import type { JSX } from "react";
 
-import SettingsContent from '../components/settings-content'
-import { Button } from '../components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
-import { feedback } from '../feedback'
-import { useSettingsStore } from '../store/use-settings-store'
+import SettingsContent from "../components/settings-content";
+import { Button } from "../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "../components/ui/input-group";
+import { feedback } from "../feedback";
+import { useSettingsStore } from "../store/use-settings-store";
 
 export default function ConvertSettings(): JSX.Element {
-  const outputDir = useSettingsStore((s) => s.outputDir)
-  const setOutputDir = useSettingsStore((s) => s.setOutputDir)
+  const outputDir = useSettingsStore((s) => s.outputDir);
+  const setOutputDir = useSettingsStore((s) => s.setOutputDir);
 
   const handleSelectDir = async (): Promise<void> => {
     try {
-      const dir = await window.electronApi.selectDir()
+      const dir = await window.electronApi.selectDir();
       if (dir) {
-        setOutputDir(dir)
+        setOutputDir(dir);
       }
     } catch {
-      feedback.message.error('Could not open the folder picker', 'select-dir')
+      feedback.message.error("Could not open the folder picker", "select-dir");
     }
-  }
+  };
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -56,12 +66,16 @@ export default function ConvertSettings(): JSX.Element {
               <InputGroupAddon align="inline-start">
                 <FolderIcon aria-hidden="true" />
               </InputGroupAddon>
-              <InputGroupInput disabled value={outputDir} placeholder="Downloads" />
+              <InputGroupInput
+                disabled
+                value={outputDir}
+                placeholder="Downloads"
+              />
             </InputGroup>
             <Button
               variant="outline"
               onClick={() => {
-                void handleSelectDir()
+                void handleSelectDir();
               }}
             >
               <FolderOpenIcon aria-hidden="true" data-icon="inline-start" />
@@ -71,5 +85,5 @@ export default function ConvertSettings(): JSX.Element {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

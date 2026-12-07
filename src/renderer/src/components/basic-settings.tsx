@@ -1,6 +1,6 @@
-import type { JSX } from 'react'
+import type { JSX } from "react";
 
-import { useSettingsStore } from '../store/use-settings-store'
+import { useSettingsStore } from "../store/use-settings-store";
 
 import {
   Select,
@@ -8,16 +8,16 @@ import {
   SelectGroup,
   SelectItem,
   SelectTrigger,
-  SelectValue
-} from './ui/select'
+  SelectValue,
+} from "./ui/select";
 
 export default function BasicSettings(): JSX.Element {
-  const size = useSettingsStore((s) => s.size)
-  const frame = useSettingsStore((s) => s.frame)
-  const sizeOptions = useSettingsStore((s) => s.sizeOptions)
-  const frameOptions = useSettingsStore((s) => s.frameOptions)
-  const setSize = useSettingsStore((s) => s.setSize)
-  const setFrame = useSettingsStore((s) => s.setFrame)
+  const size = useSettingsStore((s) => s.size);
+  const frame = useSettingsStore((s) => s.frame);
+  const sizeOptions = useSettingsStore((s) => s.sizeOptions);
+  const frameOptions = useSettingsStore((s) => s.frameOptions);
+  const setSize = useSettingsStore((s) => s.setSize);
+  const setFrame = useSettingsStore((s) => s.setFrame);
 
   return (
     <section className="flex gap-2">
@@ -25,7 +25,7 @@ export default function BasicSettings(): JSX.Element {
         value={size}
         onValueChange={(v) => {
           if (v != null) {
-            setSize(v)
+            setSize(v);
           }
         }}
       >
@@ -47,12 +47,14 @@ export default function BasicSettings(): JSX.Element {
         value={frame}
         onValueChange={(v) => {
           if (v != null) {
-            setFrame(v)
+            setFrame(v);
           }
         }}
       >
         <SelectTrigger className="w-28">
-          <SelectValue>{(value) => (value == null ? 'Frame rate' : `${value} fps`)}</SelectValue>
+          <SelectValue>
+            {(value) => (value == null ? "Frame rate" : `${value} fps`)}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -65,5 +67,5 @@ export default function BasicSettings(): JSX.Element {
         </SelectContent>
       </Select>
     </section>
-  )
+  );
 }

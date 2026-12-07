@@ -1,6 +1,6 @@
-import { Autocomplete } from '@base-ui/react/autocomplete'
-import { Dialog } from '@base-ui/react/dialog'
-import type { Icon } from '@phosphor-icons/react'
+import { Autocomplete } from "@base-ui/react/autocomplete";
+import { Dialog } from "@base-ui/react/dialog";
+import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowCounterClockwiseIcon,
   EraserIcon,
@@ -9,65 +9,98 @@ import {
   MagnifyingGlassIcon,
   PlayCircleIcon,
   PlusIcon,
-  StopCircleIcon
-} from '@phosphor-icons/react'
-import type { AppCommand } from '@shared/app-commands'
-import { appCommands } from '@shared/app-commands'
-import type { JSX } from 'react'
-import { useMemo, useRef } from 'react'
+  StopCircleIcon,
+} from "@phosphor-icons/react";
+import type { AppCommand } from "@shared/app-commands";
+import { appCommands } from "@shared/app-commands";
+import type { JSX } from "react";
+import { useMemo, useRef } from "react";
 
-import { useConvertStore } from '../hooks/use-convert'
-import { useVideoStore } from '../store/use-video-store'
+import { useConvertStore } from "../hooks/use-convert";
+import { useVideoStore } from "../store/use-video-store";
 
 export type PaletteCommand =
-  Exclude<AppCommand, 'commandPalette'> | 'start' | 'stop' | 'reset' | 'clear'
+  Exclude<AppCommand, "commandPalette"> | "start" | "stop" | "reset" | "clear";
 
 interface Command {
-  id: PaletteCommand
-  label: string
-  icon: Icon
-  keywords: string
-  key?: string
+  id: PaletteCommand;
+  label: string;
+  icon: Icon;
+  keywords: string;
+  key?: string;
 }
 
 const commands: Command[] = [
-  { id: 'addVideos', ...appCommands.addVideos, icon: PlusIcon, keywords: 'add open import' },
   {
-    id: 'start',
-    label: 'Start Transcoding',
-    icon: PlayCircleIcon,
-    keywords: 'start convert encode'
+    id: "addVideos",
+    ...appCommands.addVideos,
+    icon: PlusIcon,
+    keywords: "add open import",
   },
-  { id: 'stop', label: 'Stop Transcoding', icon: StopCircleIcon, keywords: 'stop cancel' },
-  { id: 'reset', label: 'Reset All', icon: ArrowCounterClockwiseIcon, keywords: 'queue restart' },
-  { id: 'clear', label: 'Clear All', icon: EraserIcon, keywords: 'remove delete queue' },
-  { id: 'home', ...appCommands.home, icon: FilmSlateIcon, keywords: 'home back queue' },
-  { id: 'settings', ...appCommands.settings, icon: GearSixIcon, keywords: 'configure preferences' }
-]
+  {
+    id: "start",
+    label: "Start Transcoding",
+    icon: PlayCircleIcon,
+    keywords: "start convert encode",
+  },
+  {
+    id: "stop",
+    label: "Stop Transcoding",
+    icon: StopCircleIcon,
+    keywords: "stop cancel",
+  },
+  {
+    id: "reset",
+    label: "Reset All",
+    icon: ArrowCounterClockwiseIcon,
+    keywords: "queue restart",
+  },
+  {
+    id: "clear",
+    label: "Clear All",
+    icon: EraserIcon,
+    keywords: "remove delete queue",
+  },
+  {
+    id: "home",
+    ...appCommands.home,
+    icon: FilmSlateIcon,
+    keywords: "home back queue",
+  },
+  {
+    id: "settings",
+    ...appCommands.settings,
+    icon: GearSixIcon,
+    keywords: "configure preferences",
+  },
+];
 
 interface CommandPaletteProps {
-  open: boolean
-  onExecute: (command: PaletteCommand) => void
+  open: boolean;
+  onExecute: (command: PaletteCommand) => void;
 }
 
-export default function CommandPalette({ open, onExecute }: CommandPaletteProps): JSX.Element {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const { contains } = Autocomplete.useFilter()
-  const isConverting = useConvertStore((state) => state.isConverting)
-  const hasVideos = useVideoStore((state) => state.videoList.length > 0)
+export default function CommandPalette({
+  open,
+  onExecute,
+}: CommandPaletteProps): JSX.Element {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { contains } = Autocomplete.useFilter();
+  const isConverting = useConvertStore((state) => state.isConverting);
+  const hasVideos = useVideoStore((state) => state.videoList.length > 0);
   const hasPendingVideo = useVideoStore((state) =>
-    state.videoList.some((video) => video.state === 'pending')
-  )
+    state.videoList.some((video) => video.state === "pending"),
+  );
   const availableCommands = useMemo(() => {
     const unavailable: Partial<Record<PaletteCommand, boolean>> = {
       start: isConverting || !hasPendingVideo,
       stop: !isConverting,
       reset: isConverting || !hasVideos,
-      clear: isConverting || !hasVideos
-    }
-    return commands.filter((command) => !unavailable[command.id])
-  }, [hasPendingVideo, hasVideos, isConverting])
-  const shortcutPrefix = window.electronApi.isMac ? '⌘' : 'Ctrl+'
+      clear: isConverting || !hasVideos,
+    };
+    return commands.filter((command) => !unavailable[command.id]);
+  }, [hasPendingVideo, hasVideos, isConverting]);
+  const shortcutPrefix = window.electronApi.isMac ? "⌘" : "Ctrl+";
 
   return (
     <Dialog.Portal>
@@ -76,7 +109,9 @@ export default function CommandPalette({ open, onExecute }: CommandPaletteProps)
         initialFocus={inputRef}
         className="no-drag fixed inset-x-3 top-16 z-50 mx-auto max-w-sm overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl outline-none data-closed:invisible"
       >
-        <Dialog.Title className="sr-only">{appCommands.commandPalette.label}</Dialog.Title>
+        <Dialog.Title className="sr-only">
+          {appCommands.commandPalette.label}
+        </Dialog.Title>
         <Autocomplete.Root
           inline
           open={open}
@@ -108,7 +143,7 @@ export default function CommandPalette({ open, onExecute }: CommandPaletteProps)
                 key={command.id}
                 value={command}
                 onClick={() => {
-                  onExecute(command.id)
+                  onExecute(command.id);
                 }}
                 className="flex h-8 cursor-default items-center gap-2 rounded-md px-2 text-sm select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
               >
@@ -140,5 +175,5 @@ export default function CommandPalette({ open, onExecute }: CommandPaletteProps)
         </Dialog.Description>
       </Dialog.Popup>
     </Dialog.Portal>
-  )
+  );
 }

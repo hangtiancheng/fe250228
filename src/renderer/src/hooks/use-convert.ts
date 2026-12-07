@@ -1,91 +1,100 @@
-import type { ErrorReplyVal } from '@shared/types'
-import { create } from 'zustand'
+import type { ErrorReplyVal } from "@shared/types";
+import { create } from "zustand";
 
-import { feedback } from '../feedback'
-import { useSettingsStore } from '../store/use-settings-store'
-import { useVideoStore } from '../store/use-video-store'
+import { feedback } from "../feedback";
+import { useSettingsStore } from "../store/use-settings-store";
+import { useVideoStore } from "../store/use-video-store";
 
 interface ConvertStore {
-  isConverting: boolean
+  isConverting: boolean;
 }
 
-export const useConvertStore = create<ConvertStore>()(() => ({ isConverting: false }))
+export const useConvertStore = create<ConvertStore>()(() => ({
+  isConverting: false,
+}));
 
-let convertingFilepath = ''
-let subscribed = false
+let convertingFilepath = "";
+let subscribed = false;
 
 export function startConvert(): void {
   if (useConvertStore.getState().isConverting) {
-    return
+    return;
   }
-  useConvertStore.setState({ isConverting: true })
-  callConvert()
+  useConvertStore.setState({ isConverting: true });
+  callConvert();
 }
 
 function callConvert(): void {
-  const { videoList, patchVideo } = useVideoStore.getState()
-  const video = videoList.find((v) => v.state === 'pending')
+  const { videoList, patchVideo } = useVideoStore.getState();
+  const video = videoList.find((v) => v.state === "pending");
   if (!video) {
-    feedback.message.warning('Add videos to start transcoding', 'convert')
-    useConvertStore.setState({ isConverting: false })
-    return
+    feedback.message.warning("Add videos to start transcoding", "convert");
+    useConvertStore.setState({ isConverting: false });
+    return;
   }
-  convertingFilepath = video.filepath
-  patchVideo(video.filepath, { state: 'convert', progress: 0 })
-  const { size, frame, outputDir } = useSettingsStore.getState()
-  void window.electronApi.convert({ ...video, state: 'convert' }, { size, frame, outputDir })
+  convertingFilepath = video.filepath;
+  patchVideo(video.filepath, { state: "convert", progress: 0 });
+  const { size, frame, outputDir } = useSettingsStore.getState();
+  void window.electronApi.convert(
+    { ...video, state: "convert" },
+    { size, frame, outputDir },
+  );
 }
 
 export function stopConvert(): void {
-  window.electronApi.stop()
+  window.electronApi.stop();
 }
 
 export function subscribeMainOnce(): void {
   if (subscribed) {
-    return
+    return;
   }
-  subscribed = true
+  subscribed = true;
 
   window.electronApi.subscribeMain((type, replyVal) => {
-    const { videoList, patchVideo } = useVideoStore.getState()
+    const { videoList, patchVideo } = useVideoStore.getState();
 
     switch (type) {
-      case 'convert': {
-        const percent = typeof replyVal === 'number' ? replyVal : 0
-        patchVideo(convertingFilepath, { progress: parseFloat(percent.toFixed(1)) })
-        break
+      case "convert": {
+        const percent = typeof replyVal === "number" ? replyVal : 0;
+        patchVideo(convertingFilepath, {
+          progress: parseFloat(percent.toFixed(1)),
+        });
+        break;
       }
 
-      case 'done': {
-        const filepath = replyVal as string
-        const video = videoList.find((v) => v.filepath === filepath)
+      case "done": {
+        const filepath = replyVal as string;
+        const video = videoList.find((v) => v.filepath === filepath);
         if (!video) {
-          break
+          break;
         }
-        patchVideo(filepath, { state: 'done', progress: 100 })
-        feedback.message.success(`Finished transcoding ${video.filename}`)
-        const next = useVideoStore.getState().videoList.find((v) => v.state === 'pending')
+        patchVideo(filepath, { state: "done", progress: 100 });
+        feedback.message.success(`Finished transcoding ${video.filename}`);
+        const next = useVideoStore
+          .getState()
+          .videoList.find((v) => v.state === "pending");
         if (next) {
-          callConvert()
+          callConvert();
         } else {
-          useConvertStore.setState({ isConverting: false })
+          useConvertStore.setState({ isConverting: false });
         }
-        break
+        break;
       }
 
-      case 'error': {
-        const { code, detail } = replyVal as ErrorReplyVal
-        useConvertStore.setState({ isConverting: false })
+      case "error": {
+        const { code, detail } = replyVal as ErrorReplyVal;
+        useConvertStore.setState({ isConverting: false });
         if (code === 0x0) {
-          patchVideo(convertingFilepath, { state: 'pending', progress: 0 })
-          useSettingsStore.getState().setOutputDir(detail ?? '')
-          feedback.message.error('Select an output folder', 'convert')
+          patchVideo(convertingFilepath, { state: "pending", progress: 0 });
+          useSettingsStore.getState().setOutputDir(detail ?? "");
+          feedback.message.error("Select an output folder", "convert");
         } else {
-          patchVideo(convertingFilepath, { state: 'error' })
-          feedback.message.warning('Transcoding ended', 'convert')
+          patchVideo(convertingFilepath, { state: "error" });
+          feedback.message.warning("Transcoding ended", "convert");
         }
-        break
+        break;
       }
     }
-  })
+  });
 }
