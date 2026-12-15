@@ -67,7 +67,10 @@ export default function App(): JSX.Element {
       <Dialog.Root open={paletteOpen} onOpenChange={setPaletteOpen}>
         <div className="window-frame flex h-full flex-col overflow-hidden">
           <NavigationBar view={view} onNavigate={setView} />
-          <main className="min-h-0 flex-1 overflow-y-auto">
+          <main
+            data-view={view}
+            className="min-h-0 flex-1 overflow-y-auto data-[view=settings]:scrollbar-none"
+          >
             {view === "home" ? <ConvertHome /> : <ConvertSettings />}
           </main>
         </div>

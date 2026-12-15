@@ -127,7 +127,7 @@ function createWindow(): void {
 if (!handleSquirrelEvent()) {
   void app.whenReady().then(() => {
     if (isDevelopment && process.platform === "darwin") {
-      app.dock?.setIcon(join(app.getAppPath(), "resources/icon.png"));
+      app.dock?.setIcon(join(app.getAppPath(), "resources/icon-mac.png"));
     }
     if (process.platform === "win32") {
       app.setAppUserModelId(

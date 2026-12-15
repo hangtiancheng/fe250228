@@ -56,7 +56,7 @@ export default function SettingsContent({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {isSize ? (
         <Select
           value={size}
