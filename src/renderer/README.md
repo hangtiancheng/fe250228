@@ -52,3 +52,29 @@ Preload script (world 999)   ipcRenderer.invoke(ipcChannels.startConversion, ...
   ↓
 Main process                 ipcMain.handle(ipcChannels.startConversion, ...)
 ```
+
+## Mini Monitor and renderer-to-renderer messaging
+
+[Application startup](../main/index.ts) acquires a single-instance lock before creating windows. Launching the app again restores the existing Transcoder window and keeps its queue and monitor intact. On macOS, closing both windows leaves the application running. Activating it again creates a fresh Transcoder window.
+
+Open **Mini Monitor** beside the queue, from **View**, or with **Cmd/Ctrl + J**. Minimize Transcoder to keep only the monitor visible. Use the expand button to bring Transcoder back.
+
+```text
+                       Main process
+                 new MessageChannelMain()
+                 /                       \
+        postMessage(port1)         postMessage(port2)
+               ↓                           ↓
+     Transcoder preload              Monitor preload
+             port1 ─── queue snapshot ───→ port2
+                   ←── start/stop/settings ──
+               ↕                           ↕
+       window.electronApi           window.monitorApi
+          Zustand queue              Mini Monitor
+```
+
+- [Window management](../main/monitor.ts) keeps one independent monitor per Transcoder window. Both windows use sandboxed preloads. The main process transfers fresh ports after either document loads. Closing Transcoder closes the monitor, while closing the monitor leaves the queue running.
+- [Preload](../preload/monitor.ts) keeps the ports in the isolated worlds. The monitor only receives a queue summary and the current filename, without local paths. It can request an action or bring Transcoder forward.
+- [Queue synchronization](src/hooks/use-monitor.ts) sends an initial snapshot and listens for store changes. Transcoder checks each action against the current queue state and reuses the existing commands. FFmpeg still runs through the original main-process IPC handlers.
+
+To check the connection, add a video, select an output folder and start from the monitor. Reload just the monitor during conversion and check that progress resumes. Close and reopen it to check that the same task is still running. Reloading **Transcoder** itself resets its in-memory queue.

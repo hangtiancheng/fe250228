@@ -21,7 +21,23 @@ export interface ErrorReplyVal {
   detail?: string;
 }
 
+export type MonitorAction = "start" | "stop" | "settings";
+
+export interface MonitorSnapshot {
+  filename: string;
+  progress: number;
+  state: VideoState | "empty";
+  total: number;
+  completed: number;
+  action: MonitorAction | null;
+}
+
+export const monitorArgument = "--queue-monitor";
+
 export const ipcChannels = {
+  openMonitor: "monitor:open",
+  monitorPort: "monitor:port",
+  showTranscoder: "monitor:show-transcoder",
   appCommand: "app:command",
   showAppMenu: "app:show-menu",
   controlWindow: "window:control",

@@ -10,12 +10,12 @@ import { logger } from "./logger";
 
 const isMac = process.platform === "darwin";
 
+let commandWindow: BrowserWindow | undefined;
+
 function getTargetWindow(
   focusedWindow: BaseWindow | undefined,
 ): BrowserWindow | undefined {
-  return focusedWindow instanceof BrowserWindow
-    ? focusedWindow
-    : BrowserWindow.getAllWindows()[0];
+  return focusedWindow instanceof BrowserWindow ? focusedWindow : commandWindow;
 }
 
 const alwaysOnTopMenuItem = {
@@ -38,12 +38,16 @@ function commandItem(command: AppCommand): MenuItemConstructorOptions {
     accelerator:
       "key" in definition ? `CommandOrControl+${definition.key}` : undefined,
     enabled: false,
-    click: (_item, focusedWindow) => {
-      const targetWindow = getTargetWindow(focusedWindow);
-      if (!targetWindow || targetWindow.webContents.isLoadingMainFrame()) {
+    click: () => {
+      const targetWindow = commandWindow;
+      if (
+        !targetWindow ||
+        targetWindow.isDestroyed() ||
+        targetWindow.webContents.isLoadingMainFrame()
+      ) {
         return;
       }
-      if (!targetWindow.isFocused()) {
+      if (command !== "monitor" && !targetWindow.isFocused()) {
         targetWindow.show();
       }
       targetWindow.webContents.send(ipcChannels.appCommand, command);
@@ -102,6 +106,7 @@ export function installApplicationMenu(isDevelopment: boolean): void {
         commandItem("commandPalette"),
         { type: "separator" },
         commandItem("home"),
+        commandItem("monitor"),
         ...(isMac ? [] : [commandItem("settings")]),
       ],
     },
@@ -169,7 +174,8 @@ export function installApplicationMenu(isDevelopment: boolean): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-export function setApplicationCommandsEnabled(enabled: boolean): void {
+export function setCommandWindow(window?: BrowserWindow): void {
+  commandWindow = window;
   const menu = Menu.getApplicationMenu();
   if (!menu) {
     return;
@@ -178,7 +184,7 @@ export function setApplicationCommandsEnabled(enabled: boolean): void {
   for (const command of Object.keys(appCommands)) {
     const item = menu.getMenuItemById(command);
     if (item) {
-      item.enabled = enabled;
+      item.enabled = !!window;
     }
   }
 }
@@ -191,15 +197,16 @@ export function watchAlwaysOnTop(window: BrowserWindow): void {
     return;
   }
 
-  item.checked = window.isAlwaysOnTop();
-  item.enabled = true;
-  window.on("always-on-top-changed", (_, alwaysOnTop) => {
-    item.checked = alwaysOnTop;
-  });
-  window.once("closed", () => {
-    item.enabled = false;
-    item.checked = false;
-  });
+  const sync = (): void => {
+    const target = BrowserWindow.getFocusedWindow() ?? commandWindow;
+    item.enabled = !!target && !target.isDestroyed();
+    item.checked = item.enabled && !!target?.isAlwaysOnTop();
+  };
+
+  sync();
+  window.on("focus", sync);
+  window.on("always-on-top-changed", sync);
+  window.once("closed", sync);
 }
 
 ipcMain.on(ipcChannels.showAppMenu, (event, x: number, y: number) => {

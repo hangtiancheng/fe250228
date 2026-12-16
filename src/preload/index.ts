@@ -5,9 +5,11 @@ import type {
   VideoItem,
   VideoState,
 } from "@shared/types";
-import { ipcChannels, WindowAction } from "@shared/types";
+import { ipcChannels, monitorArgument, WindowAction } from "@shared/types";
 import type { IpcRendererEvent } from "electron";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
+
+import { editorMonitorApi, monitorApi } from "./monitor";
 
 // Electron creates the BrowserWindow and starts its renderer process.
 // The preload script runs before the page loads and can access privileged APIs
@@ -16,6 +18,7 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 const API_KEY = "electronApi";
 
 const electronApi = {
+  ...editorMonitorApi,
   isMac: process.platform === "darwin",
   showApplicationMenu: (x: number, y: number): void => {
     ipcRenderer.send(ipcChannels.showAppMenu, x, y);
@@ -83,4 +86,11 @@ const electronApi = {
 } satisfies Window[typeof API_KEY];
 
 // preload with contextIsolation enabled
-contextBridge.exposeInMainWorld(API_KEY, electronApi);
+if (process.argv.includes(monitorArgument)) {
+  contextBridge.exposeInMainWorld(
+    "monitorApi",
+    monitorApi satisfies Window["monitorApi"],
+  );
+} else {
+  contextBridge.exposeInMainWorld(API_KEY, electronApi);
+}

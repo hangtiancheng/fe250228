@@ -17,7 +17,7 @@ export default function VideoList(): JSX.Element {
 
   if (videoList.length === 0) {
     return (
-      <Empty className="h-80 border border-border/70 bg-card/60">
+      <Empty className="h-72 border border-border/70 bg-card/60">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <FilmStripIcon aria-hidden="true" />
@@ -32,7 +32,7 @@ export default function VideoList(): JSX.Element {
   }
 
   return (
-    <ul className="m-0 flex h-80 list-none flex-col gap-2 overflow-y-auto overscroll-contain p-0 pr-0.5">
+    <ul className="m-0 flex h-72 list-none flex-col gap-2 overflow-y-auto overscroll-contain p-0 pr-0.5">
       {videoList.map((video, idx) => (
         <VideoItem key={video.filepath} video={video} idx={idx} />
       ))}

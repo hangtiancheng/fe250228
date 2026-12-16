@@ -1,20 +1,17 @@
-// App whenReady ->
-// Create window ->
-// Load preload ->
-// Load index.html ->
-// Load renderer
-
 import { join } from "node:path";
 
+import { monitorArgument } from "@shared/types";
+import type { Rectangle } from "electron";
 import { app, shell, BrowserWindow } from "electron";
 
 import {
   installApplicationMenu,
-  setApplicationCommandsEnabled,
+  setCommandWindow,
   watchAlwaysOnTop,
 } from "./application-menu";
 import "./ipc-handlers";
 import { logger } from "./logger";
+import { attachMonitor, revealWindow } from "./monitor";
 import { handleSquirrelEvent } from "./squirrel-events";
 
 const isDevelopment = !app.isPackaged;
@@ -65,12 +62,10 @@ function watchWindowShortcuts(window: BrowserWindow): void {
   });
 }
 
-function createWindow(): void {
-  const mainWindow = new BrowserWindow({
-    width: 350,
-    height: 650,
-    x: 1300,
-    y: 10,
+function createWindow(bounds: Rectangle, monitor = false): BrowserWindow {
+  const window = new BrowserWindow({
+    ...bounds,
+    title: monitor ? "Mini Monitor" : "Video Transcoder",
     // Keep the window hidden until the renderer is ready.
     show: false,
     resizable: false,
@@ -90,6 +85,7 @@ function createWindow(): void {
         }
       : {}),
     webPreferences: {
+      additionalArguments: monitor ? [monitorArgument] : [],
       preload: join(__dirname, "preload.cjs"),
       // Run the preload script in a separate JavaScript context from the page.
       contextIsolation: true,
@@ -97,17 +93,19 @@ function createWindow(): void {
       sandbox: true,
     },
   });
-  watchAlwaysOnTop(mainWindow);
-  mainWindow.once("ready-to-show", () => {
-    setApplicationCommandsEnabled(true);
-    mainWindow.show();
+  watchAlwaysOnTop(window);
+  window.once("ready-to-show", () => {
+    if (!monitor) {
+      setCommandWindow(window);
+    }
+    window.show();
   });
-  mainWindow.webContents.on("will-navigate", (event) => {
-    if (event.url !== mainWindow.webContents.getURL()) {
+  window.webContents.on("will-navigate", (event) => {
+    if (event.url !== window.webContents.getURL()) {
       event.preventDefault();
     }
   });
-  mainWindow.webContents.setWindowOpenHandler((details) => {
+  window.webContents.setWindowOpenHandler((details) => {
     if (/^https?:\/\//iu.test(details.url)) {
       void shell.openExternal(details.url).catch((err: unknown) => {
         logger.error({ err }, "Could not open an external link");
@@ -116,40 +114,63 @@ function createWindow(): void {
     return { action: "deny" };
   });
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    void mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+    void window.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
-    void mainWindow.loadFile(
+    void window.loadFile(
       join(__dirname, "../renderer", MAIN_WINDOW_VITE_NAME, "index.html"),
     );
   }
+  return window;
 }
 
-if (!handleSquirrelEvent()) {
-  void app.whenReady().then(() => {
-    if (isDevelopment && process.platform === "darwin") {
-      app.dock?.setIcon(join(app.getAppPath(), "resources/icon-mac.png"));
-    }
-    if (process.platform === "win32") {
-      app.setAppUserModelId(
-        isDevelopment ? process.execPath : "com.squirrel.fe250228.fe250228",
-      );
-    }
-    app.on("browser-window-created", (_, window) => {
-      watchWindowShortcuts(window);
-    });
-    installApplicationMenu(isDevelopment);
-    createWindow();
-    app.on("activate", () => {
-      if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow();
-      }
-    });
+let editor: BrowserWindow | undefined;
+
+function showTranscoder(): void {
+  if (editor && !editor.isDestroyed()) {
+    revealWindow(editor);
+    return;
+  }
+
+  editor = createWindow({ width: 350, height: 650, x: 1300, y: 10 });
+  attachMonitor(editor, (bounds) => createWindow(bounds, true));
+  editor.once("closed", () => {
+    editor = undefined;
+    setCommandWindow();
   });
 }
 
-app.on("window-all-closed", () => {
-  setApplicationCommandsEnabled(false);
-  if (process.platform !== "darwin") {
-    app.quit();
+async function startApplication(): Promise<void> {
+  // Windows installer events must run even when the app is already open.
+  if (handleSquirrelEvent()) {
+    return;
   }
-});
+  if (!app.requestSingleInstanceLock()) {
+    app.quit();
+    return;
+  }
+
+  app.on("second-instance", showTranscoder);
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") {
+      app.quit();
+    }
+  });
+
+  await app.whenReady();
+  if (isDevelopment && process.platform === "darwin") {
+    app.dock?.setIcon(join(app.getAppPath(), "resources/icon-mac.png"));
+  }
+  if (process.platform === "win32") {
+    app.setAppUserModelId(
+      isDevelopment ? process.execPath : "com.squirrel.fe250228.fe250228",
+    );
+  }
+  app.on("browser-window-created", (_, window) => {
+    watchWindowShortcuts(window);
+  });
+  installApplicationMenu(isDevelopment);
+  app.on("activate", showTranscoder);
+  showTranscoder();
+}
+
+void startApplication();

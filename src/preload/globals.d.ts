@@ -1,6 +1,8 @@
 import type { AppCommand } from "@shared/app-commands";
 import type {
   ConvertSettings,
+  MonitorAction,
+  MonitorSnapshot,
   VideoFile,
   VideoItem,
   VideoState,
@@ -8,7 +10,19 @@ import type {
 
 declare global {
   interface Window {
+    monitorApi?: {
+      showTranscoder: () => void;
+      send: (action: MonitorAction) => void;
+      subscribe: (
+        callback: (snapshot: MonitorSnapshot | undefined) => void,
+      ) => () => void;
+    };
     electronApi: {
+      openMonitor: () => Promise<void>;
+      publishMonitor: (snapshot: MonitorSnapshot) => void;
+      subscribeMonitor: (
+        callback: (command: MonitorAction | "sync" | "disconnect") => void,
+      ) => () => void;
       isMac: boolean;
       showApplicationMenu: (x: number, y: number) => void;
       subscribeAppCommand: (

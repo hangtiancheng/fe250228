@@ -12,6 +12,7 @@ import {
   stopConvert,
   subscribeMainOnce,
 } from "./hooks/use-convert";
+import { openMonitor, useMonitor } from "./hooks/use-monitor";
 import { openVideos, removeAll, resetAll } from "./hooks/use-video";
 import { useConfirmStore } from "./store/use-confirm-store";
 import ConvertHome from "./views/convert-home";
@@ -40,6 +41,9 @@ export default function App(): JSX.Element {
             }
           });
           break;
+        case "monitor":
+          openMonitor();
+          break;
         case "start":
           startConvert();
           break;
@@ -56,6 +60,8 @@ export default function App(): JSX.Element {
     },
     [],
   );
+
+  useMonitor(runCommand);
 
   useEffect(() => {
     subscribeMainOnce();

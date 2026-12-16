@@ -7,6 +7,7 @@ import {
   FilmSlateIcon,
   GearSixIcon,
   MagnifyingGlassIcon,
+  PictureInPictureIcon,
   PlayCircleIcon,
   PlusIcon,
   StopCircleIcon,
@@ -60,6 +61,12 @@ const commands: Command[] = [
     label: "Clear All",
     icon: EraserIcon,
     keywords: "remove delete queue",
+  },
+  {
+    id: "monitor",
+    ...appCommands.monitor,
+    icon: PictureInPictureIcon,
+    keywords: "progress queue floating window",
   },
   {
     id: "home",
