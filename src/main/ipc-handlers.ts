@@ -2,64 +2,94 @@ import { basename } from "node:path";
 
 import type { ConvertSettings, VideoFile, VideoItem } from "@shared/types";
 import { ipcChannels, WindowAction } from "@shared/types";
-import type { IpcMainEvent, IpcMainInvokeEvent } from "electron";
-import { BrowserWindow, dialog, ipcMain } from "electron";
+import { type BrowserWindow, dialog, Menu } from "electron";
 
 import FfmpegConverter, { filterVideoPaths } from "./ffmpeg-converter";
 import { logger } from "./logger";
 import { selectDir } from "./select-directory";
 
-let ffmpegConverter: FfmpegConverter | undefined = undefined;
+export function registerTranscoderIpc(window: BrowserWindow): void {
+  const { webContents } = window;
+  const { ipc } = webContents;
+  let active: FfmpegConverter | undefined;
+  const detach = (): void => {
+    active?.detach();
+    active = undefined;
+  };
+  webContents.on("did-start-navigation", (event) => {
+    if (event.isMainFrame && !event.isSameDocument) {
+      detach();
+    }
+  });
+  webContents.on("render-process-gone", detach);
+  webContents.once("destroyed", detach);
 
-// Use ipcMain.handle for requests from ipcRenderer.invoke that return a result.
-// Use ipcMain.on for one-way notifications from ipcRenderer.send.
-ipcMain.handle(
-  ipcChannels.controlWindow,
-  (event: IpcMainInvokeEvent, action: WindowAction): void => {
-    if (event.senderFrame !== event.sender.mainFrame) {
+  ipc.on(ipcChannels.showAppMenu, (event, x: number, y: number) => {
+    if (
+      process.platform === "darwin" ||
+      event.senderFrame !== webContents.mainFrame ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      x < 0 ||
+      y < 0
+    ) {
       return;
     }
-
-    const webContents = event.sender;
-    const window = BrowserWindow.fromWebContents(webContents);
-    if (!window) {
-      // Electron native component
-      // import { dialog } from 'electron'
-      // dialog.showErrorBox('Error', 'Window not found'); return;
-      throw new Error("Window not found");
+    const zoom = webContents.getZoomFactor();
+    const [width, height] = window.getContentSize();
+    const left = Math.round(x * zoom);
+    const top = Math.round(y * zoom);
+    if (left <= width && top <= height) {
+      Menu.getApplicationMenu()?.popup({ window, x: left, y: top });
+    }
+  });
+  ipc.handle(ipcChannels.controlWindow, (event, action: WindowAction) => {
+    if (event.senderFrame !== webContents.mainFrame) {
+      return;
     }
     if (action === WindowAction.Minimize) {
       window.minimize();
     } else if (action === WindowAction.Close) {
       window.close();
     }
-  },
-);
-
-ipcMain.handle(
-  ipcChannels.startConversion,
-  async (
-    event: IpcMainInvokeEvent,
-    videoItem: VideoItem,
-    settings: ConvertSettings,
-  ): Promise<void> => {
-    ffmpegConverter = new FfmpegConverter(event, videoItem, settings);
-    await ffmpegConverter.convert();
-  },
-);
-
-ipcMain.handle(ipcChannels.selectDirectory, async (): Promise<string> => {
-  return selectDir();
-});
-
-ipcMain.handle(
-  ipcChannels.selectVideos,
-  async (event): Promise<VideoFile[]> => {
-    const window = BrowserWindow.fromWebContents(event.sender);
-    if (!window || event.senderFrame !== event.sender.mainFrame) {
+  });
+  ipc.handle(
+    ipcChannels.startConversion,
+    async (event, videoItem: VideoItem, settings: ConvertSettings) => {
+      if (event.senderFrame !== webContents.mainFrame) {
+        return;
+      }
+      if (active) {
+        throw new Error("A conversion is already running");
+      }
+      const converter = new FfmpegConverter(webContents, videoItem, settings);
+      active = converter;
+      try {
+        await converter.convert();
+      } finally {
+        if (active === converter) {
+          active = undefined;
+        }
+      }
+    },
+  );
+  ipc.on(ipcChannels.stopConversion, (event) => {
+    if (event.senderFrame !== webContents.mainFrame) {
+      return;
+    }
+    logger.debug(
+      { webContentsId: webContents.id },
+      "Stop conversion requested",
+    );
+    active?.stop();
+  });
+  ipc.handle(ipcChannels.selectDirectory, (event) => {
+    return event.senderFrame === webContents.mainFrame ? selectDir(window) : "";
+  });
+  ipc.handle(ipcChannels.selectVideos, async (event): Promise<VideoFile[]> => {
+    if (event.senderFrame !== webContents.mainFrame) {
       return [];
     }
-
     const { canceled, filePaths } = await dialog.showOpenDialog(window, {
       title: "Add Videos",
       properties: ["openFile", "multiSelections"],
@@ -94,10 +124,5 @@ ipcMain.handle(
       filename: basename(filepath),
       filepath,
     }));
-  },
-);
-
-ipcMain.on(ipcChannels.stopConversion, (event: IpcMainEvent) => {
-  logger.debug({ webContentsId: event.sender.id }, "Stop conversion requested");
-  ffmpegConverter?.stop();
-});
+  });
+}

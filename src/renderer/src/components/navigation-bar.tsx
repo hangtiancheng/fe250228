@@ -50,10 +50,7 @@ export default function NavigationBar({
             title="Application menu"
             onClick={({ currentTarget }) => {
               const { left, bottom } = currentTarget.getBoundingClientRect();
-              window.electronApi.showApplicationMenu(
-                Math.round(left),
-                Math.round(bottom),
-              );
+              window.electronApi.showApplicationMenu(left, bottom);
             }}
           >
             <ListIcon aria-hidden="true" weight="bold" />

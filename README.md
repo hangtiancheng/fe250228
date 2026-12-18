@@ -6,7 +6,7 @@
 Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-c4afea.svg)](./LICENSE)
-[![Electron](https://img.shields.io/badge/Electron-43-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
@@ -27,6 +27,7 @@ Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 - **Live progress** — per-file percentage read from FFmpeg's progress stream straight into the UI, rendered as an in-card fill bar
 - **Full queue control** — stop a running conversion, clear the whole list, or reset everything back to pending
 - **Output directory selection** — native OS dialog; falls back to the Downloads folder when unset
+- **Mini Monitor** — press Cmd/Ctrl + J to track progress and control the queue while Transcoder is minimized. Launching the app again restores the same queue. Closing the monitor leaves the conversion running.
 - **Always on Top** — new windows start pinned above other windows. Toggle **Window → Always on Top** from the macOS menu bar or the app menu button on Windows and Linux.
 - **Zero setup** — the app ships with FFmpeg and FFprobe for offline conversion, with no system installation required
 - **Hardened renderer** — context isolation plus a strict Content-Security-Policy; only a minimal, typed API surface crosses the process boundary
@@ -36,7 +37,7 @@ Drop videos in, pick a resolution and frame rate, and let FFmpeg do the rest.
 Prerequisites: **Node.js 22.17+** and **pnpm** (see `packageManager` in `package.json`).
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev       # start Electron Forge and the Vite dev server
 ```
 
@@ -44,7 +45,8 @@ pnpm dev       # start Electron Forge and the Vite dev server
 
 | Command                                                        | Description                                                                         |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm dev` / `pnpm start`                                      | Launch Electron with Vite renderer HMR                                              |
+| `pnpm dev`                                                     | Launch Electron Forge with Vite renderer HMR                                        |
+| `pnpm build:app` / `pnpm start`                                | Compile to `.vite/` without packaging, then launch the local build                  |
 | `pnpm build` / `pnpm build:unpack`                             | Type-check, compile all three Vite targets, and package a runnable app under `out/` |
 | `pnpm build:mac`                                               | Produce macOS DMG and ZIP artifacts                                                 |
 | `pnpm build:win`                                               | Produce a Windows Squirrel installer                                                |

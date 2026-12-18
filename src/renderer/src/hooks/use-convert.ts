@@ -35,10 +35,13 @@ function callConvert(): void {
   convertingFilepath = video.filepath;
   patchVideo(video.filepath, { state: "convert", progress: 0 });
   const { size, frame, outputDir } = useSettingsStore.getState();
-  void window.electronApi.convert(
-    { ...video, state: "convert" },
-    { size, frame, outputDir },
-  );
+  void window.electronApi
+    .convert({ ...video, state: "convert" }, { size, frame, outputDir })
+    .catch(() => {
+      useConvertStore.setState({ isConverting: false });
+      patchVideo(video.filepath, { state: "error" });
+      feedback.message.error("Could not start transcoding", "convert");
+    });
 }
 
 export function stopConvert(): void {

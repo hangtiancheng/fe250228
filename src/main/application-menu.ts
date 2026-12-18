@@ -2,11 +2,12 @@ import type { AppCommand } from "@shared/app-commands";
 import { appCommands } from "@shared/app-commands";
 import { ipcChannels } from "@shared/types";
 import type { BaseWindow, MenuItemConstructorOptions } from "electron";
-import { app, BrowserWindow, ipcMain, Menu, shell } from "electron";
+import { app, BrowserWindow, Menu, shell } from "electron";
 
 import { homepage } from "../../package.json";
 
 import { logger } from "./logger";
+import { revealWindow } from "./monitor";
 
 const isMac = process.platform === "darwin";
 
@@ -48,7 +49,7 @@ function commandItem(command: AppCommand): MenuItemConstructorOptions {
         return;
       }
       if (command !== "monitor" && !targetWindow.isFocused()) {
-        targetWindow.show();
+        revealWindow(targetWindow);
       }
       targetWindow.webContents.send(ipcChannels.appCommand, command);
     },
@@ -208,17 +209,3 @@ export function watchAlwaysOnTop(window: BrowserWindow): void {
   window.on("always-on-top-changed", sync);
   window.once("closed", sync);
 }
-
-ipcMain.on(ipcChannels.showAppMenu, (event, x: number, y: number) => {
-  const window = BrowserWindow.fromWebContents(event.sender);
-  if (
-    isMac ||
-    !window ||
-    event.senderFrame !== event.sender.mainFrame ||
-    !Number.isSafeInteger(x) ||
-    !Number.isSafeInteger(y)
-  ) {
-    return;
-  }
-  Menu.getApplicationMenu()?.popup({ window, x, y });
-});

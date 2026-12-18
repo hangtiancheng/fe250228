@@ -10,8 +10,10 @@ import { alias } from "./vite.shared.ts";
 export default defineConfig(({ command }) => {
   const nonce = randomBytes(16).toString("base64");
   return {
+    base: "./",
     root: fileURLToPath(new URL("./src/renderer", import.meta.url)),
     build: {
+      emptyOutDir: true,
       outDir: fileURLToPath(
         new URL("./.vite/renderer/main_window", import.meta.url),
       ),

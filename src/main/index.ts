@@ -2,14 +2,14 @@ import { join } from "node:path";
 
 import { monitorArgument } from "@shared/types";
 import type { Rectangle } from "electron";
-import { app, shell, BrowserWindow } from "electron";
+import { app, shell, BrowserWindow, screen } from "electron";
 
 import {
   installApplicationMenu,
   setCommandWindow,
   watchAlwaysOnTop,
 } from "./application-menu";
-import "./ipc-handlers";
+import { registerTranscoderIpc } from "./ipc-handlers";
 import { logger } from "./logger";
 import { attachMonitor, revealWindow } from "./monitor";
 import { handleSquirrelEvent } from "./squirrel-events";
@@ -85,7 +85,9 @@ function createWindow(bounds: Rectangle, monitor = false): BrowserWindow {
         }
       : {}),
     webPreferences: {
-      additionalArguments: monitor ? [monitorArgument] : [],
+      ...(monitor
+        ? { additionalArguments: [monitorArgument], partition: "queue-monitor" }
+        : {}),
       preload: join(__dirname, "preload.cjs"),
       // Run the preload script in a separate JavaScript context from the page.
       contextIsolation: true,
@@ -113,13 +115,32 @@ function createWindow(bounds: Rectangle, monitor = false): BrowserWindow {
     }
     return { action: "deny" };
   });
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    void window.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-  } else {
-    void window.loadFile(
-      join(__dirname, "../renderer", MAIN_WINDOW_VITE_NAME, "index.html"),
-    );
-  }
+  const log = logger.child({
+    windowId: window.id,
+    role: monitor ? "monitor" : "transcoder",
+  });
+  window.webContents.on("preload-error", (_event, _path, err) => {
+    log.error({ err }, "Preload failed");
+  });
+  window.webContents.on(
+    "render-process-gone",
+    (_event, { reason, exitCode }) => {
+      if (reason !== "clean-exit") {
+        log.error({ reason, exitCode }, "Renderer exited unexpectedly");
+      }
+    },
+  );
+  const load = MAIN_WINDOW_VITE_DEV_SERVER_URL
+    ? window.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL)
+    : window.loadFile(
+        join(__dirname, "../renderer", MAIN_WINDOW_VITE_NAME, "index.html"),
+      );
+  void load.catch((err: unknown) => {
+    if (!window.isDestroyed()) {
+      log.error({ err }, "Could not load renderer");
+      window.destroy();
+    }
+  });
   return window;
 }
 
@@ -131,7 +152,18 @@ function showTranscoder(): void {
     return;
   }
 
-  editor = createWindow({ width: 350, height: 650, x: 1300, y: 10 });
+  const area = screen.getDisplayNearestPoint(
+    screen.getCursorScreenPoint(),
+  ).workArea;
+  const width = Math.min(350, area.width);
+  const height = Math.min(650, area.height);
+  editor = createWindow({
+    width,
+    height,
+    x: area.x + Math.max(0, area.width - width - 16),
+    y: area.y + Math.min(16, area.height - height),
+  });
+  registerTranscoderIpc(editor);
   attachMonitor(editor, (bounds) => createWindow(bounds, true));
   editor.once("closed", () => {
     editor = undefined;
@@ -173,4 +205,7 @@ async function startApplication(): Promise<void> {
   showTranscoder();
 }
 
-void startApplication();
+void startApplication().catch((err: unknown) => {
+  logger.fatal({ err }, "Could not start Transcoder");
+  app.exit(1);
+});

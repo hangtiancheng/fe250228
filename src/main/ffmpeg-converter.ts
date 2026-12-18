@@ -7,8 +7,7 @@ import { promisify } from "node:util";
 
 import type { ConvertSettings, ErrorReplyVal, VideoItem } from "@shared/types";
 import { ipcChannels } from "@shared/types";
-import type { IpcMainInvokeEvent } from "electron";
-import { app, BrowserWindow } from "electron";
+import { app, type WebContents } from "electron";
 
 import type { FfmpegTool } from "./ffmpeg-paths.mts";
 import { ffmpegBinaryName, ffmpegCachePath } from "./ffmpeg-paths.mts";
@@ -77,16 +76,13 @@ export async function filterVideoPaths(filePaths: string[]): Promise<string[]> {
 }
 
 export default class FfmpegConverter {
-  private readonly window: BrowserWindow | null;
   private controller?: AbortController;
 
   constructor(
-    event: IpcMainInvokeEvent,
+    private owner: WebContents | undefined,
     private videoItem: VideoItem,
     private settings: ConvertSettings,
-  ) {
-    this.window = BrowserWindow.fromWebContents(event.sender);
-  }
+  ) {}
 
   private async probeDuration(binaryPath: string, signal: AbortSignal) {
     try {
@@ -160,13 +156,9 @@ export default class FfmpegConverter {
         return;
       }
       const seconds = Number(line.slice("out_time_us=".length)) / 1_000_000;
-      if (Number.isFinite(seconds) && !this.window?.isDestroyed()) {
+      if (Number.isFinite(seconds)) {
         const percent = Math.max(0, Math.min(100, (seconds / duration) * 100));
-        this.window?.webContents.send(
-          ipcChannels.conversionStatus,
-          "convert",
-          percent,
-        );
+        this.owner?.send(ipcChannels.conversionStatus, "convert", percent);
       }
     });
 
@@ -195,7 +187,7 @@ export default class FfmpegConverter {
   async convert() {
     const { size, frame, outputDir } = this.settings;
     if (!outputDir || !existsSync(outputDir)) {
-      this.window?.webContents.send(ipcChannels.conversionStatus, "error", {
+      this.owner?.send(ipcChannels.conversionStatus, "error", {
         code: 0x0,
         detail: app.getPath("downloads"),
       } satisfies ErrorReplyVal);
@@ -244,23 +236,24 @@ export default class FfmpegConverter {
           logger.error({ err }, "Could not remove incomplete output");
         });
       }
-      if (!this.window?.isDestroyed()) {
-        this.window?.webContents.send(ipcChannels.conversionStatus, "error", {
-          code: 0x1,
-        } satisfies ErrorReplyVal);
-      }
+      this.owner?.send(ipcChannels.conversionStatus, "error", {
+        code: 0x1,
+      } satisfies ErrorReplyVal);
       return;
     } finally {
       this.controller = undefined;
     }
 
-    if (!this.window?.isDestroyed()) {
-      this.window?.webContents.send(
-        ipcChannels.conversionStatus,
-        "done",
-        this.videoItem.filepath,
-      );
-    }
+    this.owner?.send(
+      ipcChannels.conversionStatus,
+      "done",
+      this.videoItem.filepath,
+    );
+  }
+
+  detach(): void {
+    this.owner = undefined;
+    this.stop();
   }
 
   stop() {

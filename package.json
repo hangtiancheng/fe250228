@@ -21,6 +21,7 @@
     "start": "node --experimental-strip-types scripts/ffmpeg.mts && electron .",
     "dev": "electron-forge start",
     "build": "pnpm build:unpack",
+    "build:app": "pnpm typecheck && vite build --config vite.main.config.ts && vite build --config vite.preload.config.ts && vite build --config vite.renderer.config.ts",
     "build:unpack": "pnpm typecheck && electron-forge package",
     "build:win": "pnpm typecheck && electron-forge make --platform=win32",
     "build:mac": "pnpm typecheck && electron-forge make --platform=darwin",

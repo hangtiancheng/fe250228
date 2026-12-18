@@ -1,7 +1,7 @@
-import { dialog } from "electron";
+import { type BrowserWindow, dialog } from "electron";
 
-export async function selectDir(): Promise<string> {
-  const retVal = await dialog.showOpenDialog({
+export async function selectDir(window: BrowserWindow): Promise<string> {
+  const retVal = await dialog.showOpenDialog(window, {
     title: "Select Output Folder",
     properties: ["openDirectory", "createDirectory"],
   });
